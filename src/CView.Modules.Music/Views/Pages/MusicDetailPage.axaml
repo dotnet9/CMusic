@@ -1,0 +1,90 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:arc="https://github.com/AIDotNet/TKCode.Arc"
+             xmlns:shapes="using:Avalonia.Controls.Shapes"
+             xmlns:lucide="https://github.com/AIDotNet/TKCode.Arc/lucide"
+             xmlns:codewf="https://codewf.com"
+             xmlns:views="using:CView.Shell.Views"
+             xmlns:pages="using:CView.Modules.Music.ViewModels.Pages"
+             xmlns:controls="using:CView.Modules.Music.Views.Controls"
+             x:Class="CView.Modules.Music.Views.Pages.MusicDetailPage"
+             x:DataType="pages:MusicDetailViewModel">
+
+  <UserControl.Resources>
+    <views:LucideKindConverter x:Key="LucideKind" />
+  </UserControl.Resources>
+
+  <!-- 详情(原型 #detailView,专辑/歌手/歌单共用):← + 头图卡 + 动作行(+ 页内重命名表单)+ 曲目行 -->
+  <Grid RowDefinitions="Auto,Auto,Auto,*" Margin="0,8,0,24">
+    <Grid ColumnDefinitions="Auto,88,*" ColumnSpacing="16">
+      <arc:Button Grid.Column="0" Classes="secondarybtn" Padding="12,8" VerticalAlignment="Center"
+                  Command="{Binding DetailBackCommand}" ToolTip.Tip="{codewf:I18n Localization.CView_Music.Detail.Back}">
+        <TextBlock Text="←" FontSize="14" FontWeight="Bold" />
+      </arc:Button>
+      <Border x:Name="DetailCover" Grid.Column="1" Width="88" Height="88" CornerRadius="12" ClipToBounds="True" VerticalAlignment="Center"
+              Background="{DynamicResource CViewCoverFill}">
+        <Panel>
+          <Image Source="{Binding ContextCoverPath}" Stretch="UniformToFill"
+                 IsVisible="{Binding ContextCoverPath, Converter={x:Static ObjectConverters.IsNotNull}}" />
+          <lucide:LucideIcon Kind="{Binding ContextIcon, Converter={StaticResource LucideKind}}" Size="34"
+                             HorizontalAlignment="Center" VerticalAlignment="Center"
+                             Foreground="{DynamicResource CViewCoverGlyph}"
+                             IsVisible="{Binding ContextCoverPath, Converter={x:Static ObjectConverters.IsNull}}" />
+        </Panel>
+      </Border>
+      <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="2">
+        <TextBlock Classes="eyebrow" Text="{Binding ContextKind}" />
+        <TextBlock Text="{Binding ContextTitle}" FontSize="24" FontWeight="Bold" TextTrimming="CharacterEllipsis"
+                   Foreground="{arc:ArcDesignTokenResource Foreground}" />
+        <TextBlock Classes="muted" Text="{Binding ContextSubtitle}" FontSize="12" TextTrimming="CharacterEllipsis" />
+      </StackPanel>
+    </Grid>
+
+    <!-- 动作行(原型 .detail-actions,每颗键「字形 + 文字」):专辑 = ▶ 播放全部 + ♡ 收藏;歌单 = 再加 ✎ 重命名 + ⬇ 导出 M3U + 🗑 删除歌单;歌手 = 只有播放全部 -->
+    <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8" Margin="0,16,0,16">
+      <arc:Button Classes="primarybtn" Command="{Binding Tracks.PlayAllCommand}">
+        <controls:MusicGlyphLabel Glyph="▶" GlyphFontSize="10" Text="{codewf:I18n Localization.CView_Music.View.PlayAll}" />
+      </arc:Button>
+      <arc:Button Classes="secondarybtn" Command="{Binding ToggleFavoriteCommand}" IsVisible="{Binding ShowFavorite}">
+        <controls:MusicGlyphLabel Glyph="♡" Text="{codewf:I18n Localization.CView_Music.Detail.Favorite}" />
+      </arc:Button>
+      <arc:Button Classes="secondarybtn" Click="OnRenamePlaylist" IsVisible="{Binding IsPlaylist}">
+        <controls:MusicGlyphLabel Glyph="✎" Text="{codewf:I18n Localization.CView_Music.View.RenamePlaylist}" />
+      </arc:Button>
+      <arc:Button Classes="secondarybtn" Click="OnExportPlaylist" IsVisible="{Binding IsPlaylist}">
+        <controls:MusicGlyphLabel Glyph="⬇" Text="{codewf:I18n Localization.CView_Music.View.ExportPlaylist}" />
+      </arc:Button>
+      <arc:Button Classes="secondarybtn" Click="OnDeletePlaylist" IsVisible="{Binding IsPlaylist}">
+        <controls:MusicGlyphLabel Glyph="🗑" Text="{codewf:I18n Localization.CView_Music.View.DeletePlaylist}" />
+      </arc:Button>
+    </StackPanel>
+
+    <!-- 页内重命名表单(.playlist-editor rename 模式):✎ 展开,Esc 收起 -->
+    <controls:MusicPlaylistEditorForm x:Name="RenameForm" Grid.Row="2" Margin="0,0,0,12"
+                                      IsVisible="{Binding ShowRenameEditor}"
+                                      Title="{codewf:I18n Localization.CView_Music.View.PlaylistEditorTitleRename}"
+                                      Hint="{codewf:I18n Localization.CView_Music.View.PlaylistEditorHintRename}"
+                                      SaveText="{codewf:I18n Localization.CView_Music.View.PlaylistEditorSaveRename}"
+                                      CancelText="{codewf:I18n Localization.CView_Music.View.Cancel}"
+                                      Name="{Binding RenameEditorName}"
+                                      Error="{Binding RenameEditorError}"
+                                      ConfirmCommand="{Binding ConfirmRenameEditorCommand}"
+                                      CancelCommand="{Binding CancelRenameEditorCommand}" />
+
+    <!-- 空态框(原型 .playlist-detail-empty):整单无曲时占住曲目区;虚线边交给 Rectangle(Border 无虚线能力) -->
+    <Grid Grid.Row="3" IsVisible="{Binding Tracks.IsEmpty}" MaxWidth="560">
+      <shapes:Rectangle Stroke="{DynamicResource CViewHairline}" StrokeThickness="1" StrokeDashArray="3,2.5"
+                 RadiusX="12" RadiusY="12" IsHitTestVisible="False" />
+      <!-- shapes:Rectangle -->
+      <TextBlock Text="{codewf:I18n Localization.CView_Music.Detail.EmptyHint}" FontSize="12" TextWrapping="Wrap"
+                 TextAlignment="Center" VerticalAlignment="Center" Margin="18,34"
+                 Foreground="{arc:ArcDesignTokenResource TextSecondary}" />
+    </Grid>
+
+    <Border Grid.Row="3" Classes="tracklist" IsVisible="{Binding !Tracks.IsEmpty}">
+      <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+        <ItemsControl ItemsSource="{Binding Tracks.Rows}" ItemTemplate="{DynamicResource TrackRowTemplate}" />
+      </ScrollViewer>
+    </Border>
+  </Grid>
+</UserControl>

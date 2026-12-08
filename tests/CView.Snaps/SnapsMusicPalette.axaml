@@ -1,0 +1,10 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    x:Class="CView.Snaps.SnapsMusicPalette">
+  <!-- 卡带窗口的品牌画刷:挂产品宿主同一份 CViewPalette(程序集名 CMusic)。应用级仍是拾光那份
+       (SnapsPalette),窗口级压过应用级——卡带窗口里的 {DynamicResource CView*} 才与真实运行一致。
+       ResourceInclude 在 XAML 编译期解析,所以做成 XAML 类而不是代码 new。 -->
+  <ResourceDictionary.MergedDictionaries>
+    <ResourceInclude Source="avares://CMusic/Themes/CViewPalette.axaml" />
+  </ResourceDictionary.MergedDictionaries>
+</ResourceDictionary>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <!-- 卡带 CMusic:白「C」取景弧 + 声波三柱,珊瑚绯渐变 -->
+  <defs>
+    <linearGradient id="xi-ling" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#E85570"/>
+      <stop offset="1" stop-color="#FF98A8"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="56" ry="56" fill="url(#xi-ling)"/>
+  <path d="M160.1 82.1 A56 56 0 1 0 160.1 173.9" fill="none" stroke="#FFFFFF" stroke-width="46" stroke-linecap="round"/>
+  <rect x="104" y="116" width="13" height="24" rx="6.5" fill="#FFFFFF"/>
+  <rect x="121.5" y="104" width="13" height="48" rx="6.5" fill="#FFFFFF"/>
+  <rect x="139" y="112" width="13" height="32" rx="6.5" fill="#FFFFFF"/>
+</svg>

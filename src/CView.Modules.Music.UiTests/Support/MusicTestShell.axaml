@@ -1,0 +1,25 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:CView.Modules.Music.UiTests.Support"
+             xmlns:module="using:CView.Modules.Music.Views"
+             xmlns:mshell="using:CView.Modules.Music.Views.Shell"
+             xmlns:player="using:CView.Modules.Music.Views.Player"
+             x:Class="CView.Modules.Music.UiTests.Support.MusicTestShell"
+             x:DataType="vm:MusicUiShell">
+
+  <!-- 测试用主区:与产品壳同构(内容顶栏 + 页面区 / 播放页 + 常驻播放条),左右内边距取 1360 宽下的流式值 46。 -->
+  <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="46,0">
+    <!-- 标题栏居中搜索簇(产品标题栏同款;测试窗口没有真标题栏,簇挂在这里) -->
+    <mshell:MusicTitleSearchView DataContext="{Binding TitleSearch}" HorizontalAlignment="Center" />
+    <module:MusicTopBar Grid.Row="1" Crumb="{Binding Crumb}" ShowCrumb="{Binding ShowCrumb}" />
+    <Panel Grid.Row="2">
+      <Panel IsVisible="{Binding NowPlaying.IsExpanded}">
+        <player:NowPlayingView DataContext="{Binding NowPlaying}" />
+      </Panel>
+      <Panel IsVisible="{Binding ShowMusicPage}">
+        <module:MusicView DataContext="{Binding MusicModule}" />
+      </Panel>
+    </Panel>
+    <player:MiniPlayerBar Grid.Row="3" DataContext="{Binding NowPlaying}" />
+  </Grid>
+</UserControl>

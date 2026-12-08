@@ -1,0 +1,308 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+               xmlns:vm="using:CView.Modules.Music.ViewModels.Player"
+               xmlns:arc="https://github.com/AIDotNet/TKCode.Arc"
+               xmlns:lucide="https://github.com/AIDotNet/TKCode.Arc/lucide"
+               xmlns:codewf="https://codewf.com"
+               xmlns:controls="using:CView.Modules.Music.Views.Controls"
+               x:Class="CView.Modules.Music.Views.Player.MiniPlayerBar"
+               x:Name="Root"
+               x:DataType="vm:NowPlayingViewModel">
+
+  <!-- 常驻播放条(原型 footer.player):曲目区(封面 + 歌名/歌手 + 收藏)| 居中控制排 + 进度线 | 工具区(音质 / 词 / 静音 / 音量 / 队列 / 播放中心)。
+       颜色只给圆形播放键与进度色段,其余一律单色图标。
+       三档版式照原型媒体查询,宿主经 Medium / Narrow 喂(ShellLayoutState):
+       宽档 = 三栏 1fr / 1.25fr / auto,内边距 22×10,封面 45;
+       中档(≤1050)= 工具区收起,内边距 18×10;
+       窄档(≤700)= 两行:曲目区一行,控制排 + 进度整行落第二行,封面 38、控制排间距 16、内边距 12×9、行列距 10。 -->
+
+  <UserControl.Styles>
+    <!-- 播放条底(原型 .player 的内边距三档) -->
+    <Style Selector="Border.playerbar">
+      <Setter Property="Padding" Value="24,11" />
+      <Setter Property="MinHeight" Value="76" />
+    </Style>
+    <Style Selector="Border.playerbar.medium">
+      <Setter Property="Padding" Value="18,10" />
+    </Style>
+    <Style Selector="Border.playerbar.narrow">
+      <Setter Property="Padding" Value="12,9" />
+    </Style>
+
+    <!-- 版面(原型 .player 的 grid 三档):宽/中一行三栏(第二行没有内容,Auto 行塌成 0);窄档中区整行落第二行 -->
+    <Style Selector="Grid.playerlayout">
+      <Setter Property="ColumnSpacing" Value="22" />
+    </Style>
+    <Style Selector="Grid.playerlayout.narrow">
+      <Setter Property="ColumnSpacing" Value="6" />
+      <Setter Property="RowSpacing" Value="6" />
+    </Style>
+    <Style Selector="Border.nowslot">
+      <Setter Property="Grid.Row" Value="0" />
+      <Setter Property="Grid.Column" Value="0" />
+    </Style>
+    <Style Selector="StackPanel.centerslot">
+      <Setter Property="Grid.Row" Value="0" />
+      <Setter Property="Grid.Column" Value="1" />
+    </Style>
+    <Style Selector="Grid.playerlayout.narrow StackPanel.centerslot">
+      <Setter Property="Grid.Row" Value="1" />
+      <Setter Property="Grid.Column" Value="0" />
+      <Setter Property="Grid.ColumnSpan" Value="3" /> <!-- 原型 grid-column:1/-1:跨到最后一列 -->
+    </Style>
+    <Style Selector="StackPanel.toolsslot">
+      <Setter Property="Grid.Row" Value="0" />
+      <Setter Property="Grid.Column" Value="2" />
+    </Style>
+
+    <!-- 封面(.now img:宽/中 45,窄档 38) -->
+    <Style Selector="Border.coverbox">
+      <Setter Property="Width" Value="48" />
+      <Setter Property="Height" Value="48" />
+      <Setter Property="CornerRadius" Value="9" />
+      <Setter Property="BoxShadow" Value="0 4 12 0 #20000000" />
+    </Style>
+    <Style Selector="Border.coverbox.narrow">
+      <Setter Property="Width" Value="38" />
+      <Setter Property="Height" Value="38" />
+    </Style>
+    <Style Selector="Image.coverimg">
+      <Setter Property="Width" Value="45" />
+      <Setter Property="Height" Value="45" />
+    </Style>
+    <Style Selector="Image.coverimg.narrow">
+      <Setter Property="Width" Value="38" />
+      <Setter Property="Height" Value="38" />
+    </Style>
+
+    <!-- 控制排(.controls:间距宽档 20、窄档 16) -->
+    <Style Selector="StackPanel.controlsrow">
+      <Setter Property="Spacing" Value="22" />
+    </Style>
+    <Style Selector="StackPanel.controlsrow.narrow">
+      <Setter Property="Spacing" Value="18" />
+    </Style>
+
+    <!-- 控制排键(.controls button):透明底、单色图标取变量 ctrl,悬停提亮 + 放大 1.08(原型 refinement) -->
+    <Style Selector="arc|Button.ctrl">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="MinHeight" Value="0" /> <!-- Arc 按钮缺省最小高 44,会顶破原型 34 的控制排 -->
+      <Setter Property="Width" Value="30" />
+      <Setter Property="Height" Value="30" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Transitions">
+        <Transitions>
+          <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.18" />
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="arc|Button.ctrl:pointerover">
+      <Setter Property="RenderTransform" Value="scale(1.08)" />
+    </Style>
+    <Style Selector="arc|Button.ctrl lucide|LucideIcon">
+      <Setter Property="Foreground" Value="{arc:ArcDesignTokenResource ControlGlyph}" />
+    </Style>
+    <Style Selector="arc|Button.ctrl:pointerover lucide|LucideIcon">
+      <Setter Property="Foreground" Value="{arc:ArcDesignTokenResource Foreground}" />
+    </Style>
+
+    <!-- 工具键(.player-tools button):透明底、文字与图标取变量 tool;开启态(.on)取品牌色 -->
+    <Style Selector="arc|Button.tool">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="MinHeight" Value="30" />
+      <Setter Property="Width" Value="28" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="arc|Button.tool:pointerover">
+      <Setter Property="Background" Value="{DynamicResource CViewRowHover}" />
+    </Style>
+    <Style Selector="arc|Button.tool TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource CViewToolText}" />
+    </Style>
+    <Style Selector="arc|Button.tool lucide|LucideIcon">
+      <Setter Property="Foreground" Value="{DynamicResource CViewToolText}" />
+    </Style>
+    <Style Selector="arc|Button.tool:pointerover TextBlock">
+      <Setter Property="Foreground" Value="{arc:ArcDesignTokenResource Foreground}" />
+    </Style>
+    <Style Selector="arc|Button.tool:pointerover lucide|LucideIcon">
+      <Setter Property="Foreground" Value="{arc:ArcDesignTokenResource Foreground}" />
+    </Style>
+    <Style Selector="arc|Button.tool.on TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource CViewModeResource}" />
+    </Style>
+    <Style Selector="arc|Button.tool.on lucide|LucideIcon">
+      <Setter Property="Foreground" Value="{DynamicResource CViewModeResource}" />
+    </Style>
+
+    <!-- 曲目区收藏键:弱色字形,已收藏 / 悬停取品牌色 -->
+    <Style Selector="arc|Button.barfav">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="Padding" Value="4,0" />
+    </Style>
+    <Style Selector="arc|Button.barfav TextBlock">
+      <Setter Property="FontSize" Value="15" />
+      <Setter Property="Foreground" Value="{arc:ArcDesignTokenResource TextSecondary}" />
+    </Style>
+    <Style Selector="arc|Button.barfav:pointerover TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource CViewModeResource}" />
+    </Style>
+    <Style Selector="arc|Button.barfav.barfavon TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource CViewModeResource}" />
+    </Style>
+
+    <!-- 直播流没有进度可言:进度线隐去且不可拖(时间照旧显示) -->
+    <Style Selector="controls|ThinBar.live">
+      <Setter Property="Opacity" Value="0" />
+      <Setter Property="IsHitTestVisible" Value="False" />
+    </Style>
+
+    <Style Selector="TextBlock.ptime">
+      <Setter Property="FontSize" Value="10" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="Foreground" Value="{DynamicResource CViewToolText}" />
+    </Style>
+  </UserControl.Styles>
+
+  <Border Classes="playerbar" Classes.medium="{Binding #Root.Medium}" Classes.narrow="{Binding #Root.Narrow}"
+          BorderThickness="0,1,0,0"
+          Background="{DynamicResource CViewPlayerBarFill}"
+          BorderBrush="{DynamicResource CViewPlayerBarLine}"
+          PointerWheelChanged="OnBarWheel"
+          IsVisible="{Binding HasSession}">
+    <!-- 原型三栏 1fr / 1.25fr / .8fr;工具区原型里会竖向折行(列宽不够),这里按内容定宽、图标与文字横排;三档的行列分配在上面样式里 -->
+    <Grid Classes="playerlayout" Classes.narrow="{Binding #Root.Narrow}" RowDefinitions="Auto,Auto" ColumnDefinitions="1*,1.25*,Auto">
+
+      <!-- 曲目区(.now):封面 45 + 歌名 / 歌手 + 紧跟其后的收藏键;整块只占内容宽(宽度和曲目区一样宽就封顶),
+           点封面或文字开播放页。 -->
+      <Border Classes="nowslot" x:Name="NowSlot">
+        <Grid ColumnDefinitions="*,Auto" HorizontalAlignment="Left" MaxWidth="{Binding #NowSlot.Bounds.Width}"
+              Cursor="Hand" PointerReleased="OnBarReleased">
+          <Grid Grid.Column="0" ColumnDefinitions="Auto,*" ColumnSpacing="11">
+            <Border Grid.Column="0" Classes="coverbox" Classes.narrow="{Binding #Root.Narrow}" CornerRadius="8" ClipToBounds="True"
+                    Background="{DynamicResource CViewPanelFill}">
+              <Panel>
+                <Image Classes="coverimg" Classes.narrow="{Binding #Root.Narrow}" Source="{Binding CoverImage}" Stretch="UniformToFill" />
+                <lucide:LucideIcon Kind="Music2" Size="20" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                   IsVisible="{Binding CoverImage, Converter={x:Static ObjectConverters.IsNull}}"
+                                   Foreground="{DynamicResource CViewModeTv}" />
+              </Panel>
+            </Border>
+            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+              <TextBlock Text="{Binding CurrentItem.Title}" FontSize="12" FontWeight="Bold" TextTrimming="CharacterEllipsis"
+                         Foreground="{arc:ArcDesignTokenResource Foreground}" />
+              <TextBlock Text="{Binding CurrentSubline}" FontSize="10" TextTrimming="CharacterEllipsis"
+                         Foreground="{arc:ArcDesignTokenResource TextSecondary}" />
+            </StackPanel>
+          </Grid>
+        <!-- 当前曲目收藏:本地即时写库回显;在线 / 电台弱化,点击给提示 -->
+        <arc:Button Grid.Column="1" Classes="barfav" Classes.barfavon="{Binding Favorite.IsFavorite}"
+                    Margin="11,0,0,0" VerticalAlignment="Center"
+                    Command="{Binding ToggleCurrentFavoriteCommand}"
+                    ToolTip.Tip="{codewf:I18n Localization.CView_Music.View.FavoriteToggle}">
+          <TextBlock Text="{Binding Favorite.Glyph}" />
+        </arc:Button>
+        </Grid>
+      </Border>
+
+      <!-- 中区(.player-center):控制排 + 进度线(两端时间);窄档整行落到第二行 -->
+      <StackPanel Classes="centerslot" VerticalAlignment="Center" Spacing="7">
+        <StackPanel Classes="controlsrow" Classes.narrow="{Binding #Root.Narrow}"
+                    Orientation="Horizontal" HorizontalAlignment="Center">
+          <!-- 播放模式:循环 / 单曲 / 随机 三态图标 -->
+          <arc:Button Classes="ctrl" Command="{Binding CycleModeCommand}" ToolTip.Tip="{Binding ModeTip}">
+            <Panel>
+              <lucide:LucideIcon Kind="Repeat" Size="16" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                 IsVisible="{Binding IsLoopMode}" />
+              <lucide:LucideIcon Kind="Repeat1" Size="16" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                 IsVisible="{Binding IsOneLoopMode}" />
+              <lucide:LucideIcon Kind="Shuffle" Size="16" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                 IsVisible="{Binding IsShuffleMode}" />
+            </Panel>
+          </arc:Button>
+          <arc:Button Classes="ctrl" Command="{Binding PreviousCommand}"
+                      ToolTip.Tip="{codewf:I18n Localization.CView_Music.Player.Previous}">
+            <lucide:LucideIcon Kind="SkipBack" Size="16" HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </arc:Button>
+          <!-- 播放 / 暂停:36 圆形品牌色键(refinement) -->
+          <arc:Button Width="36" Height="36" MinHeight="0" CornerRadius="999" Padding="0" BorderThickness="0"
+                      Background="{arc:ArcDesignTokenResource Accent}"
+                      Command="{Binding ToggleCommand}"
+                      ToolTip.Tip="{codewf:I18n Localization.CView_Music.Player.PlayPause}">
+            <Panel>
+              <lucide:LucideIcon Kind="Play" Size="14" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                 IsVisible="{Binding !Session.IsPlaying}"
+                                 Foreground="{arc:ArcDesignTokenResource AccentForeground}" />
+              <lucide:LucideIcon Kind="Pause" Size="14" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                 IsVisible="{Binding Session.IsPlaying}"
+                                 Foreground="{arc:ArcDesignTokenResource AccentForeground}" />
+            </Panel>
+          </arc:Button>
+          <arc:Button Classes="ctrl" Command="{Binding NextCommand}"
+                      ToolTip.Tip="{codewf:I18n Localization.CView_Music.Player.Next}">
+            <lucide:LucideIcon Kind="SkipForward" Size="16" HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </arc:Button>
+        </StackPanel>
+
+        <!-- 进度(.progress):时间 / 3px 轨道 + 品牌色已播段 / 时间;拖动期间暂停进度回写 -->
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="9">
+          <TextBlock Grid.Column="0" Classes="ptime" Text="{Binding Session.PositionCurrentLabel}" />
+          <controls:ThinBar Grid.Column="1" Classes.live="{Binding Session.IsLive}" Minimum="0" Maximum="1000"
+                            Value="{Binding Session.SeekValue, Mode=TwoWay}"
+                            TrackBrush="{DynamicResource CViewBarTrack}" FillBrush="{DynamicResource CViewModeResource}"
+                            ThumbBrush="{arc:ArcDesignTokenResource Foreground}"
+                            ThumbStrokeBrush="{arc:ArcDesignTokenResource Accent}"
+                            KeyDown="OnSeekKeyDown"
+                            DragStarted="OnSeekStarted" DragCompleted="OnSeekCompleted" />
+          <TextBlock Grid.Column="2" Classes="ptime" Text="{Binding Session.DurationLabel}" />
+        </Grid>
+      </StackPanel>
+
+      <!-- 工具区(.player-tools):来源与音质徽标 / 桌面歌词 / 静音 / 音量 / 队列 / 播放中心;中档与窄档收起(原型 @media 1050) -->
+      <StackPanel Classes="toolsslot" Orientation="Horizontal" Spacing="14" VerticalAlignment="Center"
+                  IsVisible="{Binding !#Root.Medium}">
+        <Border CornerRadius="4" BorderThickness="1" Padding="6,2" VerticalAlignment="Center"
+                BorderBrush="{DynamicResource CViewHairline}"
+                ToolTip.Tip="{codewf:I18n Localization.CView_Music.Player.QualityTip}">
+          <TextBlock Text="{Binding QualityBadge}" FontSize="10" Foreground="{DynamicResource CViewToolText}" />
+        </Border>
+        <arc:Button Classes="tool" Classes.on="{Binding ShowDeskLyrics}"
+                    Command="{Binding ToggleDeskLyricsCommand}"
+                    ToolTip.Tip="{codewf:I18n Localization.CView_Music.Player.DeskLyrics}">
+          <TextBlock Text="词" FontSize="12" FontWeight="SemiBold" />
+        </arc:Button>
+        <arc:Button Classes="tool" Command="{Binding ToggleMuteCommand}"
+                    ToolTip.Tip="{codewf:I18n Localization.CView_Music.Player.MuteTip}">
+          <Panel>
+            <lucide:LucideIcon Kind="Volume2" Size="16" HorizontalAlignment="Center" VerticalAlignment="Center"
+                               IsVisible="{Binding !Session.IsMuted}" />
+            <lucide:LucideIcon Kind="VolumeX" Size="16" HorizontalAlignment="Center" VerticalAlignment="Center"
+                               IsVisible="{Binding Session.IsMuted}" />
+          </Panel>
+        </arc:Button>
+        <!-- 音量 0-100(原生 range 的近似:细轨道 + 圆点滑块,品牌色) -->
+        <controls:ThinBar Width="74" Minimum="0" Maximum="100" Value="{Binding VolumePercent, Mode=TwoWay}" ShowThumb="True"
+                          Focusable="False"
+                          TrackBrush="{DynamicResource CViewBarTrack}" FillBrush="{DynamicResource CViewModeResource}"
+                          ToolTip.Tip="{codewf:I18n Localization.CView_Music.Player.VolumeTip}" />
+        <!-- 队列(原型 #queueButton):展开播放页并落「播放队列」Tab -->
+        <arc:Button Classes="tool" Command="{Binding OpenQueueCommand}"
+                    ToolTip.Tip="{codewf:I18n Localization.CView_Music.Player.QueueTitle}">
+          <lucide:LucideIcon Kind="ListMusic" Size="14" />
+        </arc:Button>
+        <!-- 播放中心(原型 #playerExpand):展开 / 收起播放页 -->
+        <arc:Button Classes="tool" Command="{Binding ToggleExpandCommand}"
+                    ToolTip.Tip="{codewf:I18n Localization.CView_Music.Player.ExpandPlayer}">
+          <lucide:LucideIcon Kind="Maximize2" Size="14" />
+        </arc:Button>
+      </StackPanel>
+    </Grid>
+  </Border>
+</UserControl>

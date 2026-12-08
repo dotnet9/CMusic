@@ -1,0 +1,61 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:arc="https://github.com/AIDotNet/TKCode.Arc"
+             xmlns:codewf="https://codewf.com"
+             xmlns:vm="using:CView.Modules.Music.ViewModels.Settings"
+             xmlns:cards="using:CView.Modules.Music.Views.Settings.Cards"
+             xmlns:controls="using:CView.Modules.Music.Views.Settings.Controls"
+             xmlns:shellviews="using:CView.Shell.Views.Settings"
+             xmlns:converters="using:CView.Modules.Music.Views.Converters"
+             x:Class="CView.Modules.Music.Views.Settings.MusicSettingsView"
+             x:DataType="vm:MusicSettingsViewModel">
+
+  <!--
+    设置页(原型 #settingsView):页头(眉题 / 标题 / 简介 + 「← 返回」)+ 两列设置网格(.settings-grid),
+    网格里一张张设置卡(.settings-card),卡里一行行设置行(.settings-row)。
+    页面数据在 MusicSettingsViewModel:它只做编排,各卡的数据在各卡自己的 VM 上。
+  -->
+  <UserControl.Styles>
+    <StyleInclude Source="avares://CView.Modules.Music/Views/Controls/MusicStyles.axaml" />
+    <StyleInclude Source="avares://CView.Modules.Music/Views/Settings/SettingsStyles.axaml" />
+  </UserControl.Styles>
+  <UserControl.Resources>
+    <converters:SettingsColumnsConverter x:Key="SettingsColumns" />
+  </UserControl.Resources>
+
+  <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Margin="0,12,0,24">
+
+      <!-- 页头三件已随原型定稿移除(眉题 / 标题 / 简介);只剩右上「← 返回」 -->
+      <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,22">
+        <arc:Button Grid.Column="1" Classes="secondarybtn" VerticalAlignment="Bottom" Command="{Binding BackCommand}">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <TextBlock Text="←" FontSize="12" FontWeight="Bold" VerticalAlignment="Center" />
+            <TextBlock Text="{codewf:I18n Localization.CView_Music.Settings.Back}" VerticalAlignment="Center" />
+          </StackPanel>
+        </arc:Button>
+      </Grid>
+
+      <!-- .settings-grid:两列、行列间距 14,每行按该行最高的卡取高;窗口宽不超过 1050 时落单列 -->
+      <controls:SettingsGrid Columns="{Binding $parent[Window].Bounds.Width, Converter={StaticResource SettingsColumns}}"
+                             Margin="0,6,0,30">
+        <cards:AppearanceCardView DataContext="{Binding Appearance}" />
+
+        <cards:AiCardView DataContext="{Binding Ai}" />
+        <cards:AboutCardView DataContext="{Binding About}" />
+
+        <!-- 本地语言模型 / MCP:原型没有的附加卡,嵌共享层分区(关掉分区自己的外壳,用这里的卡片版式);由下方「保存设置」落盘 -->
+        <controls:SettingsCard Title="{codewf:I18n Localization.CView_Shell.Settings.LocalLlmTitle}">
+          <shellviews:LocalLlmSection shellviews:SettingsChrome.ShowChrome="False" DataContext="{Binding Shell}" />
+        </controls:SettingsCard>
+        <controls:SettingsCard Title="{codewf:I18n Localization.CView_Shell.Settings.McpTitle}">
+          <shellviews:McpSection shellviews:SettingsChrome.ShowChrome="False" DataContext="{Binding Shell}" />
+        </controls:SettingsCard>
+      </controls:SettingsGrid>
+
+      <!-- 保存本地语言模型 / MCP 的设置(共享层那条保存) -->
+      <arc:Button Classes="secondarybtn" Margin="0,16,0,0" HorizontalAlignment="Left" Click="OnSaveClicked"
+                  Content="{codewf:I18n Localization.CView_Shell.Settings.Save}" />
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

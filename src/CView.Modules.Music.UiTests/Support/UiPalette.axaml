@@ -1,0 +1,9 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    x:Class="CView.Modules.Music.UiTests.Support.UiPalette">
+  <!-- 界面自动化宿主的画刷字典:挂产品宿主同一份 CViewPalette(卡带品牌色;程序集名 CMusic),
+       视图里的 {DynamicResource CView*} 才与真实运行一致;ResourceInclude 在 XAML 编译期解析。 -->
+  <ResourceDictionary.MergedDictionaries>
+    <ResourceInclude Source="avares://CMusic/Themes/CViewPalette.axaml" />
+  </ResourceDictionary.MergedDictionaries>
+</ResourceDictionary>

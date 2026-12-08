@@ -1,0 +1,34 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:arc="https://github.com/AIDotNet/TKCode.Arc"
+             xmlns:codewf="https://codewf.com"
+             xmlns:lucide="https://github.com/AIDotNet/TKCode.Arc/lucide"
+             xmlns:pages="using:CView.Modules.Music.ViewModels.Pages"
+             xmlns:controls="using:CView.Modules.Music.Views.Controls"
+             x:Class="CView.Modules.Music.Views.MusicTopBar"
+             x:Name="Root"
+             x:DataType="pages:MusicSearchViewModel">
+
+  <!-- 内容顶栏(原型 .topbar):只剩左面包屑(宿主经 Crumb/ShowCrumb 给;原型定稿:内容页与设置页不显示)。
+       搜索唯一入口在标题栏(电台/音乐单选 + 联想层),顶栏不再有搜索框。上下留白 24 / 26;
+       窄档由宿主经 Compact 给:上下留白 18 / 20、面包屑收起。 -->
+  <Grid Classes="topbar" Classes.compact="{Binding #Root.Compact}">
+    <TextBlock Text="{Binding #Root.Crumb}" Classes="crumb" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"
+               IsVisible="{Binding #Root.ShowCrumb}"
+               Foreground="{arc:ArcDesignTokenResource Foreground}" />
+  </Grid>
+
+  <UserControl.Styles>
+    <!-- 宽档与中档:上下留白 24 / 26(main 的上留白 + .topbar 的下留白) -->
+    <Style Selector="Grid.topbar">
+      <Setter Property="Margin" Value="0,24,0,26" />
+    </Style>
+    <!-- 窄档:main{padding:18px …} + .topbar{margin-bottom:20px};.crumb 收起 -->
+    <Style Selector="Grid.topbar.compact">
+      <Setter Property="Margin" Value="0,18,0,20" />
+    </Style>
+    <Style Selector="Grid.topbar.compact TextBlock.crumb">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+  </UserControl.Styles>
+</UserControl>

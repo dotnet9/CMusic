@@ -1,0 +1,179 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+               xmlns:vm="using:CView.Modules.Music.ViewModels.Shell"
+               xmlns:arc="https://github.com/AIDotNet/TKCode.Arc"
+               xmlns:shell="using:CView.Shell.Views"
+               xmlns:nav="using:CView.Modules.Music.Views.Shell"
+               xmlns:lucide="https://github.com/AIDotNet/TKCode.Arc/lucide"
+               xmlns:views="using:CMusic.App.Views"
+               xmlns:module="using:CView.Modules.Music.Views"
+               xmlns:mctrl="using:CView.Modules.Music.Views.Controls"
+               xmlns:player="using:CView.Modules.Music.Views.Player"
+               xmlns:settings="using:CView.Modules.Music.Views.Settings"
+               xmlns:tabvm="using:CView.Modules.Music.ViewModels.Shell.TabBar"
+               xmlns:converters="using:CView.Modules.Music.Views.Converters"
+               xmlns:ai="using:CView.Modules.Music.Views.Ai"
+               xmlns:codewf="https://codewf.com"
+               x:Class="CMusic.App.Views.ProductShellView"
+               x:DataType="vm:MusicAppViewModel">
+
+  <!-- 卡带壳(原型 .app)= 侧栏(宽档 208 / 中档 190;窄档收起,那一列随之归零)+ 主区(main:内容顶栏 + 当前视图;播放页是普通视图,
+       与音乐馆等互斥)+ 常驻播放条;窄档底下多一条五 Tab(原型 .mobile-tabs,50 高)。版式跟窗口宽度走(ShellLayoutState),
+       窗口尺寸在代码后置里喂。最外层是整窗面:toast 浮在壳之上。 -->
+  <UserControl.Resources>
+    <converters:HorizontalPaddingConverter x:Key="SidePadding" />
+    <converters:BottomMarginConverter x:Key="BottomMargin" />
+    <shell:LucideKindConverter x:Key="LucideKind" />
+  </UserControl.Resources>
+
+  <Panel>
+    <!-- 环境光晕(原型 body 的径向渐变;深浅两套画刷随主题切换):右上品牌色一抹 + 左下补充 -->
+    <Border IsHitTestVisible="False" Background="{DynamicResource CViewAmbientTopRight}" />
+    <Border IsHitTestVisible="False" Background="{DynamicResource CViewAmbientBottomLeft}" />
+    <Grid RowDefinitions="*,Auto">
+
+      <Grid Grid.Row="0" ColumnDefinitions="Auto,*" RowDefinitions="*,Auto">
+
+        <!-- 侧栏(原型 .sidebar)占满左列全高:播放条只在主列下面,不压到侧栏。这一列没有任何跨列的元素压着,
+             所以侧栏一收起 Auto 列就归零、主区接满整窗 -->
+        <nav:MusicSidebarView Grid.Column="0" Grid.Row="0" Grid.RowSpan="2" Width="{Binding Layout.SidebarWidth}"
+                              IsVisible="{Binding Layout.ShowSidebar}" />
+
+        <!-- 主区(原型 main{padding:24px clamp(24px,3.4vw,48px) …},三档各有数):左右内边距跟版式档位;顶栏常驻,下面按当前视图切换。 -->
+        <Border Grid.Column="1" Grid.Row="0" Classes="mainarea"
+                Margin="{Binding Layout.MainPadding, Converter={StaticResource SidePadding}}">
+          <Grid RowDefinitions="Auto,*">
+
+            <module:MusicTopBar Crumb="{Binding Crumb}" ShowCrumb="{Binding ShowCrumb}"
+                                Compact="{Binding Layout.IsNarrow}" />
+
+            <Panel Grid.Row="1">
+          <!-- 播放页(原型 #playerView):播放中心展开时占住内容区,音乐页面整体让位;紧凑档(≤950)经档位级联挂上来 -->
+          <Panel IsVisible="{Binding NowPlaying.IsExpanded}">
+            <player:NowPlayingView DataContext="{Binding NowPlaying}"
+                                   mctrl:MusicTiers.IsPlayerCompact="{Binding $parent[UserControl].DataContext.Layout.PlayerCompact}" />
+          </Panel>
+
+          <Panel IsVisible="{Binding ShowMusicPage}">
+            <!-- 档位级联挂在页面区上(可继承附加属性):曲目行、各页栅格的窄屏反应都从可视树上读 -->
+            <module:MusicView mctrl:MusicTiers.IsNarrow="{Binding $parent[UserControl].DataContext.Layout.IsNarrow}"
+                              mctrl:MusicTiers.IsMedium="{Binding $parent[UserControl].DataContext.Layout.IsMedium}"
+                              DataContext="{Binding MusicModule}" />
+          </Panel>
+
+              <Panel IsVisible="{Binding ShowAi}">
+                <shell:AiView DataContext="{Binding AiModule}" />
+              </Panel>
+
+              <!-- 设置页(原型 #settingsView):整页设置,数据在 SettingsPage(各张设置卡 + 「← 返回」) -->
+              <Panel IsVisible="{Binding ShowSettings}">
+                <settings:MusicSettingsView DataContext="{Binding SettingsPage}" />
+              </Panel>
+            </Panel>
+          </Grid>
+        </Border>
+
+        <!-- 常驻播放条(原型 footer.player):任何视图都可见,点歌即出、可暂停/拖进度/调音量;版式跟档位(中档收工具区,窄档两行);
+             播放条的 DataContext 是播放中心,档位从壳上取 -->
+        <player:MiniPlayerBar Grid.Column="1" Grid.Row="1" DataContext="{Binding NowPlaying}"
+                              Medium="{Binding $parent[UserControl].DataContext.Layout.IsMedium}"
+                              Narrow="{Binding $parent[UserControl].DataContext.Layout.IsNarrow}" />
+
+      </Grid>
+
+      <!-- 底部五 Tab(原型 .mobile-tabs:窄档才有;整窗宽、50 高、播放条底色 + 顶部一条线;每格一枚:15 号图标 + 11 号字,
+           当前页那枚取品牌色,其余弱色;在播放条下面一行,不挡播放条) -->
+      <Border Grid.Row="1" Classes="mobiletabs" Height="50"
+              BorderThickness="0,1,0,0" Background="{DynamicResource CViewPlayerBarFill}"
+              BorderBrush="{DynamicResource CViewPlayerBarLine}" IsVisible="{Binding Layout.IsNarrow}">
+        <ItemsControl ItemsSource="{Binding TabBar.Tabs}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <UniformGrid Columns="4" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="tabvm:MusicTabViewModel">
+              <arc:Button Classes="mtab" Classes.mtabcur="{Binding IsCurrent}" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                          HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                          Command="{Binding $parent[UserControl].DataContext.TabBar.SelectCommand}" CommandParameter="{Binding Key}">
+                <StackPanel Orientation="Vertical" Spacing="2" HorizontalAlignment="Center">
+                  <lucide:LucideIcon Kind="{Binding Icon, Converter={StaticResource LucideKind}}" Size="15" HorizontalAlignment="Center" />
+                  <TextBlock Text="{Binding Label}" FontSize="11" HorizontalAlignment="Center" />
+                </StackPanel>
+              </arc:Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </Border>
+
+      <!-- AI 浮窗(原型 .ai-panel:右 22、宽档距窗口底 92 = 播放条之上;390×510、overlay 底、overlay-line 描边、18 圆角。
+           放在外层、跨「壳」与「底部 Tab 条」两行,所以「距底」直接相对窗口底:窄档 142 = 底部 Tab 50 + 92,
+           高收到 min(440, 窗口高 × 0.6)——尺寸都在版式状态里。外面这层 Panel 只管「贴右 22」,自身透明不接鼠标 -->
+      <Panel Grid.Row="0" Grid.RowSpan="2" Margin="0,0,22,0" ZIndex="90">
+        <Border Classes="aidock" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                Width="{Binding Layout.DockWidth}" Height="{Binding Layout.DockHeight}"
+                Margin="{Binding Layout.DockBottom, Converter={StaticResource BottomMargin}}"
+                CornerRadius="18" BorderThickness="1" ClipToBounds="True"
+                Background="{DynamicResource CViewOverlayFill}"
+                BorderBrush="{DynamicResource CViewOverlayStroke}"
+                BoxShadow="0 24 80 0 #99000000"
+                IsVisible="{Binding IsAiDockOpen}">
+          <!-- 收起命令取壳的(浮窗自己的 DataContext 是助手) -->
+          <ai:MusicAiDockView DataContext="{Binding AiModule}"
+                              CloseCommand="{Binding $parent.DataContext.CloseAiDockCommand}" />
+        </Border>
+      </Panel>
+
+    </Grid>
+
+    <!-- toast(原型 .toast:整窗底部水平居中、距底 88 = 播放条之上;内边距 10px 16px、10 圆角、12px 700;0.2 秒淡入淡出;
+         不挡鼠标;层级在浮窗之上) -->
+    <Border Classes="toast" DataContext="{Binding Toast}" Opacity="{Binding Opacity}"
+            HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,88"
+            IsHitTestVisible="False" ZIndex="120">
+      <TextBlock Classes="toasttext" Text="{Binding Text}" />
+      <Border.Transitions>
+        <Transitions>
+          <DoubleTransition Property="Opacity" Duration="0:0:0.2" />
+        </Transitions>
+      </Border.Transitions>
+    </Border>
+
+  </Panel>
+
+  <UserControl.Styles>
+    <!-- 底部 Tab 键(原型 .mobile-tabs button):透明底、通格大小、弱色;当前页那枚(.active)取品牌色(变量 accent-text) -->
+    <Style Selector="arc|Button.mtab">
+      <Setter Property="Variant" Value="Ghost" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="CornerRadius" Value="0" />
+    </Style>
+    <Style Selector="arc|Button.mtab lucide|LucideIcon">
+      <Setter Property="Foreground" Value="{DynamicResource CViewMutedText}" />
+    </Style>
+    <Style Selector="arc|Button.mtab TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource CViewMutedText}" />
+    </Style>
+    <Style Selector="arc|Button.mtab.mtabcur lucide|LucideIcon">
+      <Setter Property="Foreground" Value="{DynamicResource CViewModeResource}" />
+    </Style>
+    <Style Selector="arc|Button.mtab.mtabcur TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource CViewModeResource}" />
+    </Style>
+    <!-- toast(原型 .toast:深色粉底深字、浅色反过来,色值在调色板 CViewToastFill / CViewToastText) -->
+    <Style Selector="Border.toast">
+      <Setter Property="Background" Value="{DynamicResource CViewToastFill}" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="Padding" Value="16,10" />
+    </Style>
+    <Style Selector="TextBlock.toasttext">
+      <Setter Property="Foreground" Value="{DynamicResource CViewToastText}" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="FontWeight" Value="Bold" />
+    </Style>
+  </UserControl.Styles>
+</UserControl>

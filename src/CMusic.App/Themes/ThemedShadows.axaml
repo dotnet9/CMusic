@@ -1,0 +1,79 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:msettings="using:CView.Modules.Music.Views.Settings.Controls">
+
+  <!--
+    主题分档投影(M163,原型「首页主题精修」块):BoxShadow 不能经 ThemeDictionaries 取主题画刷,
+    深色为基准写死,浅色由 ProductShellView 挂的 ThemeVariantClasses 在宿主窗口上打的 themelight 类接管。
+    数值对照 design/CMusic.html 尾部两段 body:not(.light) / body.light 规则。
+    独立成文件是为了测试宿主同挂:MusicUiApp 没有App.axaml(只挂画刷字典),这份样式经 StyleInclude 两边共享。
+  -->
+
+  <!-- 深色:卡片静投影(顶部 1px 内嵌高光 + 柔和落影);快速 / 歌单 / 电台 / 曲库统计 / 设置卡同款 -->
+  <Style Selector="Button.quick > Border">
+    <Setter Property="BoxShadow" Value="inset 0 1 0 0 #06FFFFFF,0 8 22 0 #33000000" />
+  </Style>
+  <Style Selector="Button.playlistcard > Border">
+    <Setter Property="BoxShadow" Value="inset 0 1 0 0 #06FFFFFF,0 8 22 0 #33000000" />
+  </Style>
+  <Style Selector="Button.stationcard > Border">
+    <Setter Property="BoxShadow" Value="inset 0 1 0 0 #06FFFFFF,0 8 22 0 #33000000" />
+  </Style>
+  <Style Selector="Border.panelcard">
+    <Setter Property="BoxShadow" Value="inset 0 1 0 0 #06FFFFFF,0 8 22 0 #33000000" />
+  </Style>
+  <Style Selector="msettings|SettingsCard > Border">
+    <Setter Property="BoxShadow" Value="inset 0 1 0 0 #06FFFFFF,0 8 22 0 #33000000" />
+  </Style>
+  <!-- 深色悬停:投影加深(描边加深走 CViewCardHoverStroke,随主题换值) -->
+  <Style Selector="Button.quick:pointerover > Border">
+    <Setter Property="BoxShadow" Value="inset 0 1 0 0 #08FFFFFF,0 12 28 0 #55000000" />
+  </Style>
+  <Style Selector="Button.playlistcard:pointerover > Border">
+    <Setter Property="BoxShadow" Value="inset 0 1 0 0 #08FFFFFF,0 12 28 0 #55000000" />
+  </Style>
+  <Style Selector="Button.stationcard:pointerover > Border">
+    <Setter Property="BoxShadow" Value="inset 0 1 0 0 #08FFFFFF,0 12 28 0 #55000000" />
+  </Style>
+  <!-- 深色封面投影(.cover) -->
+  <Style Selector="Border.cardcover">
+    <Setter Property="BoxShadow" Value="0 12 28 0 #55000000" />
+  </Style>
+  <!-- 浅色:卡片柔投影、封面回落基准投影;悬停不加深(原型浅色块未改 hover 投影) -->
+  <Style Selector="Window.themelight Button.quick > Border">
+    <Setter Property="BoxShadow" Value="0 1 2 0 #0A2A1F2B,0 7 18 0 #0B2A1F2B" />
+  </Style>
+  <Style Selector="Window.themelight Button.playlistcard > Border">
+    <Setter Property="BoxShadow" Value="0 1 2 0 #0A2A1F2B,0 7 18 0 #0B2A1F2B" />
+  </Style>
+  <Style Selector="Window.themelight Button.stationcard > Border">
+    <Setter Property="BoxShadow" Value="0 1 2 0 #0A2A1F2B,0 7 18 0 #0B2A1F2B" />
+  </Style>
+  <Style Selector="Window.themelight Button.quick:pointerover > Border">
+    <Setter Property="BoxShadow" Value="0 2 4 0 #0C2A1F2B,0 16 34 0 #21C92846" />
+  </Style>
+  <Style Selector="Window.themelight Button.playlistcard:pointerover > Border">
+    <Setter Property="BoxShadow" Value="0 2 4 0 #0C2A1F2B,0 16 34 0 #21C92846" />
+  </Style>
+  <Style Selector="Window.themelight Button.stationcard:pointerover > Border">
+    <Setter Property="BoxShadow" Value="0 2 4 0 #0C2A1F2B,0 16 34 0 #21C92846" />
+  </Style>
+  <Style Selector="Window.themelight Border.cardcover">
+    <Setter Property="BoxShadow" Value="0 10 24 0 #33000000" />
+  </Style>
+  <!-- 浅色设置卡:浅色块保留早前 refinement 的投影(body.light .settings-card) -->
+  <Style Selector="Window.themelight msettings|SettingsCard > Border">
+    <Setter Property="BoxShadow" Value="0 6 22 0 #0A33402A" />
+  </Style>
+  <!-- 主视觉基础投影(refinement .feature-art,深浅通用;浅色被下方品牌晕版覆盖) -->
+  <Style Selector="Border.featureart">
+    <Setter Property="BoxShadow" Value="0 18 44 0 #33000000" />
+  </Style>
+  <!-- 浅色首页主视觉与播放条(原型 body.light .feature-art / .player) -->
+  <Style Selector="Window.themelight Border.featureart">
+    <Setter Property="BoxShadow" Value="0 16 38 0 #30C92846" />
+  </Style>
+  <Style Selector="Window.themelight Border.playerbar">
+    <Setter Property="BoxShadow" Value="0 -14 34 0 #162A1F2B" />
+  </Style>
+</Styles>

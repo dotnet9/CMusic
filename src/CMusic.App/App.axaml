@@ -1,0 +1,114 @@
+<Application xmlns:arc="https://github.com/AIDotNet/TKCode.Arc"
+             xmlns:styling="using:Avalonia.Markup.Xaml.Styling"
+               xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                          x:Class="CMusic.App.App"
+             RequestedThemeVariant="Dark">
+
+  <!-- Arc 主题由 ShellProgram.ConfigureApp 注册(CMusicThemePreset:原型令牌,默认深色);这里挂品牌画刷字典
+       与滚动条模板(原型 .sb-show 语义:M162——8px 细条、无轨道底色无箭头,圆角滑块默认隐藏)。 -->
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="Themes/CViewPalette.axaml" />
+      </ResourceDictionary.MergedDictionaries>
+
+      <!-- 滑块模板:Border 即滑块本体(浮出态样式见 Application.Styles 的 scrollthumb 类;
+           粗细与圆角由方向样式给:竖向 4 宽 / 横向 4 高,半径 2 = 原型的胶囊滑块) -->
+      <ControlTheme x:Key="ScrollThumbTheme" TargetType="Thumb">
+        <Setter Property="Template">
+          <ControlTemplate>
+            <Border Classes="scrollthumb" CornerRadius="2" Background="Transparent" />
+          </ControlTemplate>
+        </Setter>
+      </ControlTheme>
+      <!-- 滚动条模板:滑块只在浮出态渲染(sb-show 见 Application.Styles),色随画刷深浅自适配 -->
+      <ControlTheme x:Key="{x:Type ScrollBar}" TargetType="ScrollBar">
+        <Setter Property="Background" Value="Transparent" />
+        <Style Selector="^:vertical">
+          <Setter Property="Width" Value="8" />
+          <Setter Property="Template">
+            <ControlTemplate>
+              <Track x:Name="PART_Track"
+                     Minimum="{TemplateBinding Minimum}"
+                     Maximum="{TemplateBinding Maximum}"
+                     Value="{TemplateBinding Value}"
+                     ViewportSize="{TemplateBinding ViewportSize}"
+                     Orientation="Vertical"
+                     IsDirectionReversed="True">
+                <Track.Thumb>
+                  <Thumb Theme="{StaticResource ScrollThumbTheme}" />
+                </Track.Thumb>
+              </Track>
+            </ControlTemplate>
+          </Setter>
+        </Style>
+        <Style Selector="^:horizontal">
+          <Setter Property="Height" Value="8" />
+          <Setter Property="Template">
+            <ControlTemplate>
+              <Track x:Name="PART_Track"
+                     Minimum="{TemplateBinding Minimum}"
+                     Maximum="{TemplateBinding Maximum}"
+                     Value="{TemplateBinding Value}"
+                     ViewportSize="{TemplateBinding ViewportSize}"
+                     Orientation="Horizontal"
+                     IsDirectionReversed="False">
+                <Track.Thumb>
+                  <Thumb Theme="{StaticResource ScrollThumbTheme}" />
+                </Track.Thumb>
+              </Track>
+            </ControlTemplate>
+          </Setter>
+        </Style>
+      </ControlTheme>
+    </ResourceDictionary>
+  </Application.Resources>
+
+
+  <!-- 品牌主按钮:Arc 的 Primary 变体默认前景色填充(黑),这里覆盖为品牌 accent 填充 -->
+  <Application.Styles>
+    <Style Selector="arc|Button:primary">
+      <Setter Property="Background" Value="{arc:ArcDesignTokenResource Accent}" />
+      <Setter Property="BorderBrush" Value="{arc:ArcDesignTokenResource AccentStrong}" />
+      <Setter Property="Foreground" Value="{arc:ArcDesignTokenResource AccentForeground}" />
+      <Style Selector="^:pointerover">
+        <Setter Property="Opacity" Value="0.88" />
+      </Style>
+      <Style Selector="^:pressed">
+        <Setter Property="Opacity" Value="0.78" />
+      </Style>
+    </Style>
+
+    <!-- 滚动条浮出态(原型 .sb-show):FloatingScrollbars 在滚动 / 悬停时给容器打 sb-show 类;
+         滑块色静止 = CViewPlayerBarLine(原型 player-line),容器内悬停 = CViewBarTrack 加深一档。 -->
+    <Style Selector="Border.scrollthumb">
+      <Setter Property="Opacity" Value="0" />
+      <Setter Property="Background" Value="{DynamicResource CViewPlayerBarLine}" />
+      <Setter Property="Transitions">
+        <Transitions>
+          <DoubleTransition Property="Opacity" Duration="0:0:0.2" />
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="ScrollBar:vertical Border.scrollthumb">
+      <Setter Property="Width" Value="4" />
+    </Style>
+    <Style Selector="ScrollBar:horizontal Border.scrollthumb">
+      <Setter Property="Height" Value="4" />
+    </Style>
+    <Style Selector="ScrollViewer.sb-show Border.scrollthumb">
+      <Setter Property="Opacity" Value="1" />
+    </Style>
+    <Style Selector="ScrollViewer.sb-show ScrollBar:pointerover Border.scrollthumb">
+      <Setter Property="Background" Value="{DynamicResource CViewBarTrack}" />
+    </Style>
+    <Style Selector="ScrollBar:pointerover Border.scrollthumb">
+      <Setter Property="Opacity" Value="1" />
+    </Style>
+
+    <!-- 主题分档投影(M163):共享样式文件,与测试宿主 MusicUiApp 同挂同一份(ThemedShadows.axaml) -->
+    <styling:StyleInclude Source="/Themes/ThemedShadows.axaml" />
+  </Application.Styles>
+
+</Application>

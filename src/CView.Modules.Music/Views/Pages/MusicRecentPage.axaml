@@ -1,0 +1,32 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:arc="https://github.com/AIDotNet/TKCode.Arc"
+             xmlns:codewf="https://codewf.com"
+             xmlns:rows="using:CView.Modules.Music.ViewModels.Rows"
+             xmlns:pages="using:CView.Modules.Music.ViewModels.Pages"
+             xmlns:opts="using:CView.Modules.Music.Views.Controls"
+             x:Class="CView.Modules.Music.Views.Pages.MusicRecentPage"
+             x:DataType="pages:MusicRecentViewModel">
+
+  <!-- 最近播放(原型 #recentView):工具条「最近 7 天 · ⌁ 排序」+ 曲目行;近 7 天播放明细可展开(M111) -->
+  <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Margin="0,12,0,24">
+      <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,18,0,12">
+        <TextBlock Classes="muted" FontSize="11" VerticalAlignment="Center" Text="{codewf:I18n Localization.CView_Music.Recent.Last7Days}" />
+        <TextBlock Classes="muted" FontSize="11" VerticalAlignment="Center" Text="{Binding Summary}"
+                   IsVisible="{Binding Summary, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+      </StackPanel>
+
+      <!-- 空态:还没听过 -->
+      <StackPanel Classes="stateblock" IsVisible="{Binding Tracks.IsEmpty}">
+        <TextBlock Classes="stateico" Text="◷" />
+        <TextBlock Classes="statehint" Text="{codewf:I18n Localization.CView_Music.View.RecentEmptyHint}" TextWrapping="Wrap" />
+      </StackPanel>
+
+      <Border Classes="tracklist" opts:MusicRowOptions.ShowLastPlayed="True" IsVisible="{Binding !Tracks.IsEmpty}">
+        <ItemsControl ItemsSource="{Binding Tracks.Rows}" ItemTemplate="{DynamicResource TrackRowTemplate}" />
+      </Border>
+
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>
