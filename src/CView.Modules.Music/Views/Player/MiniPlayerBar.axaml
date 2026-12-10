@@ -176,7 +176,7 @@
           Background="{DynamicResource CViewPlayerBarFill}"
           BorderBrush="{DynamicResource CViewPlayerBarLine}"
           PointerWheelChanged="OnBarWheel"
-          IsVisible="{Binding HasSession}">
+          IsVisible="{Binding HasSessionOrQueue}">
     <!-- 原型三栏 1fr / 1.25fr / .8fr;工具区原型里会竖向折行(列宽不够),这里按内容定宽、图标与文字横排;三档的行列分配在上面样式里 -->
     <Grid Classes="playerlayout" Classes.narrow="{Binding #Root.Narrow}" RowDefinitions="Auto,Auto" ColumnDefinitions="1*,1.25*,Auto">
 

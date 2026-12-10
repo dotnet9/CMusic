@@ -20,11 +20,19 @@
   <ScrollViewer HorizontalScrollBarVisibility="Disabled">
     <StackPanel Margin="0,0,0,24">
 
-      <!-- 空库:一行提示(换库/添加音乐走侧栏与设置) -->
+      <!-- 空库:一行提示 + 「选择音乐文件夹」(侧栏精简后壳里没有开库入口,空态是唯一指路,M170) -->
       <StackPanel Classes="stateblock" IsVisible="{Binding IsEmpty}">
         <TextBlock Classes="stateico" Text="♪" />
         <TextBlock Classes="statetitle" Text="{codewf:I18n Localization.CView_Music.Home.Title}" />
         <TextBlock Classes="statehint" Text="{codewf:I18n Localization.CView_Music.Home.EmptyHint}" TextWrapping="Wrap" />
+        <arc:Button Classes="secondarybtn" Margin="0,14,0,0" HorizontalAlignment="Center"
+                    Command="{Binding ChooseFolderCommand}"
+                    ToolTip.Tip="{codewf:I18n Localization.CView_Music.Home.ChooseFolderTip}">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <lucide:LucideIcon Kind="FolderOpen" Size="15" VerticalAlignment="Center" />
+            <TextBlock Text="{codewf:I18n Localization.CView_Music.Home.ChooseFolder}" VerticalAlignment="Center" />
+          </StackPanel>
+        </arc:Button>
       </StackPanel>
 
       <Grid IsVisible="{Binding !IsEmpty}" x:Name="HeroGrid" ColumnDefinitions="1.2*,0.8*" ColumnSpacing="30" Margin="0,0,0,30">

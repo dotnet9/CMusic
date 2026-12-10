@@ -37,6 +37,8 @@ public partial class ProductShellView : UserControl
         AttachedToVisualTree += (_, _) =>
         {
             _bus.Add<NowPlayingChangedEvent>(OnNowPlayingChangedForTitle);
+            // 首页空态「选择音乐文件夹」(M170):侧栏精简后壳里没有开库入口,模块发意图,壳接选目录与开库。
+            _bus.Add<MusicOpenLibraryRequestedEvent>(OnOpenLibraryRequested);
             if (TopLevel.GetTopLevel(this) is { } host)
             {
                 ThemeVariantClasses.Attach(host);
@@ -132,6 +134,15 @@ public partial class ProductShellView : UserControl
         var baseTitle = _vm?.Title ?? "卡带";
         var song = e.Artist is { Length: > 0 } artist ? $"{e.Title} - {artist}" : e.Title;
         window.Title = string.IsNullOrWhiteSpace(song) ? baseTitle : $"{song} · {baseTitle}";
+    }
+
+    /// <summary>首页空态「选择音乐文件夹」(M170):文件夹选择器 + 开库走壳层同一管线(与欢迎窗的打开按钮同源)。</summary>
+    private async void OnOpenLibraryRequested(MusicOpenLibraryRequestedEvent _)
+    {
+        if (DataContext is ShellViewModel shell)
+        {
+            await ShellNavigation.ChooseLibraryAsync(shell, this);
+        }
     }
 
     /// <summary>桌面歌词开关 ↔ 悬浮窗单例;移动端无独立窗口模型,不挂(布局专项处理)。</summary>

@@ -529,6 +529,27 @@ public sealed class NowPlayingViewModelTests : IDisposable
         Assert.False(vm.HasSession);
     }
 
+    [Fact]
+    public async Task HasSessionOrQueue_BarStaysUpForARestoredQueue()
+    {
+        // 播放条在场条件(M170,原型 footer 常驻):无会话但队列已装回,播放条就在场——
+        // 此前只看会话,快照恢复后整条播放条被藏掉(用户实测:界面毫无变化)。
+        var vm = CreateVm(this);
+        Assert.False(vm.HasSessionOrQueue); // 空队列且无会话:不在场
+
+        var source = CreateVm(this);
+        await source.PlayQueueAsync(ThreeItems(), 0);
+        source.SaveQueueSnapshot();
+
+        var restored = CreateVm(this);
+        restored.RestoreQueueSnapshot();
+        Assert.False(restored.HasSession); // 恢复不自动播,没有会话
+        Assert.True(restored.HasSessionOrQueue); // 但队列在场:播放条照常显示,播放键从游标续
+
+        await restored.PlayAtAsync(0);
+        Assert.True(restored.HasSessionOrQueue); // 起播后照旧在场
+    }
+
     [Theory]
     [InlineData(-10, 0)]
     [InlineData(99, 2)]

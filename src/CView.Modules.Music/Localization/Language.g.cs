@@ -68,6 +68,8 @@ public static class Language
     }
     public static class Home
     {
+        public const string ChooseFolder = "Localization.CView_Music.Home.ChooseFolder";
+        public const string ChooseFolderTip = "Localization.CView_Music.Home.ChooseFolderTip";
         public const string EmptyHint = "Localization.CView_Music.Home.EmptyHint";
         public const string ExploreMore = "Localization.CView_Music.Home.ExploreMore";
         public const string ForYou = "Localization.CView_Music.Home.ForYou";

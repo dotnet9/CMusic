@@ -214,6 +214,13 @@ public sealed partial class MusicHomeViewModel : ObservableObject, IMusicPage, I
         return Task.CompletedTask;
     }
 
+    /// <summary>
+    /// 空库空态的「选择音乐文件夹」(M170):侧栏精简后壳里没有开库入口(欢迎窗只在从未开库时出现),
+    /// 空态是唯一的功能性指路——模块只发意图,选目录与开库由宿主壳视图接(ShellNavigation.ChooseLibraryAsync)。
+    /// </summary>
+    [RelayCommand]
+    private void ChooseFolder() => _eventBus.Publish(new MusicOpenLibraryRequestedEvent());
+
     /// <summary>精选专辑悬停播放:整张入队。</summary>
     [RelayCommand]
     private void PlayAlbum(AlbumCardViewModel? album)

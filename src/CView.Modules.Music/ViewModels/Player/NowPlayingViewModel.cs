@@ -226,6 +226,12 @@ public partial class NowPlayingViewModel : ObservableObject
 
     public bool HasSession => Session is not null;
 
+    /// <summary>
+    /// 播放条在场条件(原型 footer 常驻,M170):有会话在播,或队列已装回(快照恢复后播放条就在场,
+    /// 播放键从保存的游标续播——此前只看会话,恢复快照后整条播放条被藏掉,界面毫无变化)。
+    /// </summary>
+    public bool HasSessionOrQueue => Session is not null || Queue.Count > 0;
+
     /// <summary>设置存取(悬浮窗位置记忆等旁路读写)。</summary>
     public SettingsStore Settings => _settingsStore;
 
@@ -281,9 +287,14 @@ public partial class NowPlayingViewModel : ObservableObject
         Favorite.Track = CurrentItem;
         OnPropertyChanged(nameof(CurrentSubline));
         OnPropertyChanged(nameof(QueueCountLabel)); // 页签头计数(原型 #queueCount)随队/游标刷新
+        OnPropertyChanged(nameof(HasSessionOrQueue)); // 播放条在场条件随队列装回/清空刷新(M170)
     }
 
-    partial void OnSessionChanged(PlayerViewModel? value) => OnPropertyChanged(nameof(HasSession));
+    partial void OnSessionChanged(PlayerViewModel? value)
+    {
+        OnPropertyChanged(nameof(HasSession));
+        OnPropertyChanged(nameof(HasSessionOrQueue));
+    }
 
     partial void OnCurrentIndexChanged(int value)
     {

@@ -101,17 +101,36 @@ public sealed class MusicHomeViewModelTests : IDisposable
         using var empty = new MusicTestLibrary();
         var plays = new List<MusicPlayRequestedEvent>();
         void Capture(MusicPlayRequestedEvent e) => plays.Add(e);
-        empty.Bus.Subscribe(Capture);
+        empty.Bus.Subscribe<MusicPlayRequestedEvent>(Capture);
         empty.Module.Reload();
         try
         {
             await empty.Home.ShuffleAllAsync();
-            Assert.Empty(plays); // 空库不发起播请求
+            Assert.Empty(plays); // 空库不发起播请求(订阅失效会让这条空过,须与命令同一泛型形式)
         }
         finally
         {
-            empty.Bus.Unsubscribe(Capture);
+            empty.Bus.Unsubscribe<MusicPlayRequestedEvent>(Capture);
         }
+    }
+
+    [Fact]
+    public void ChooseFolder_PublishesOpenLibraryIntent()
+    {
+        // 空态「选择音乐文件夹」(M170):模块只发意图,选目录与开库在宿主壳视图(ShellNavigation)。
+        var opened = new List<MusicOpenLibraryRequestedEvent>();
+        void Capture(MusicOpenLibraryRequestedEvent e) => opened.Add(e);
+        _lib.Bus.Subscribe<MusicOpenLibraryRequestedEvent>(Capture);
+        try
+        {
+            _lib.Home.ChooseFolderCommand.Execute(null);
+        }
+        finally
+        {
+            _lib.Bus.Unsubscribe<MusicOpenLibraryRequestedEvent>(Capture);
+        }
+
+        Assert.Single(opened);
     }
 
     [Fact]
