@@ -63,4 +63,34 @@ public sealed class PageNarrowUiTests : MusicUiTests
             $"窄档:搜索键垫在输入框下面 searchTop={narrowSearchTop} inputBottom={narrowInputBottom} " +
             $"row={Grid.GetRow(narrowSearch)} col={Grid.GetColumn(narrowSearch)} cols={narrowBar.ColumnDefinitions.Count} rows={narrowBar.RowDefinitions.Count}");
     });
+
+    [Fact]
+    public Task WideTier_PutsTheSearchKeyBesideTheInput_NotOnTopOfIt() => Ui(async () =>
+    {
+        var ui = new MusicUiWindow();
+        await ui.GoToAsync(MusicPageState.Radio);
+        var radioPage = ui.Window.GetVisualDescendants().OfType<MusicRadioPage>().Single();
+
+        // 宽档基线(M172 回归钉,原型 .radio-toolbar 单行):搜索键在输入框右侧同一行,不盖在框上——
+        // M167-2 曾无条件把键设回第 0 列 + Stretch,宽档下键整条盖住输入框(实机 UIA:两者同为 640x44 同位)。
+        MusicTiers.SetIsNarrow(radioPage, false);
+        await HeadlessUi.WaitUntilAsync(() =>
+        {
+            var bar = radioPage.GetVisualDescendants().OfType<Grid>().Single(g => g.Name == "FilterBar");
+            var input = bar.GetVisualDescendants().OfType<TextBox>().First();
+            var search = bar.GetVisualDescendants().OfType<ArcButton>().First(b => b.Classes.Contains("primarybtn"));
+            var inputRight = input.TranslatePoint(new Point(input.Bounds.Width, 0), ui.Window)!.Value.X;
+            var searchLeft = search.TranslatePoint(new Point(0, 0), ui.Window)!.Value.X;
+            return searchLeft >= inputRight - 1;
+        });
+
+        var wideBar = radioPage.GetVisualDescendants().OfType<Grid>().Single(g => g.Name == "FilterBar");
+        var wideInput = wideBar.GetVisualDescendants().OfType<TextBox>().First();
+        var wideSearch = wideBar.GetVisualDescendants().OfType<ArcButton>().First(b => b.Classes.Contains("primarybtn"));
+        var inputRight = wideInput.TranslatePoint(new Point(wideInput.Bounds.Width, 0), ui.Window)!.Value.X;
+        var searchLeft = wideSearch.TranslatePoint(new Point(0, 0), ui.Window)!.Value.X;
+        Assert.Equal(1, Grid.GetColumn(wideSearch));
+        Assert.True(searchLeft >= inputRight - 1,
+            $"宽档:搜索键在输入框右侧 searchLeft={searchLeft} inputRight={inputRight} col={Grid.GetColumn(wideSearch)}");
+    });
 }

@@ -1,0 +1,43 @@
+## music-ui: 标题栏已无设置键(⚙ 并入侧栏) ✓
+## music-ui: 侧栏「设置」行已渲染 ✓
+## music-ui: 点侧栏设置行 → 设置页 ✓
+## music-ui: 设置页「外观」卡主题单选已渲染 ✓
+## music-ui: 点浅色单选 → 外观切换(dark=False) ✓
+## music-ui: 点深色单选 → 外观切回(dark=True) ✓
+## music-ui: 设置页按 Esc → 回音乐页 ✓
+## music-ui: 再点侧栏设置行 → 设置页 ✓
+## music-ui: 设置页「← 返回」键已渲染 ✓
+## music-ui: 点「← 返回」→ 回音乐页 ✓
+## music-ui: 侧栏「AI 音乐助理」入口已渲染 ✓
+## music-ui: 点 AI 音乐助理 → 助手浮窗展开 ✓
+## music-ui: Tab 芯片切专辑(category=albums) ✓
+## music-ui: 切回歌曲且曲库在列 ✓
+## music-ui: 点行整列入队并落当前条(queue=4, current=夜车 - 林晚, session=True) ✓
+## music-ui: ⏭ 播放中心切下一曲(海边的散步 - 林晚) ✓
+## music-ui: 行菜单里的收藏项切换生效(⋯ → 收藏) ✓
+## music-ui: 测试电台源已入库(status=已添加源「本地测试台」,拉到 4 个站点。) ✓
+## music-ui: 走导航语义 → 电台浏览页(category=radio, show=True) ✓
+## music-ui: 聚合站点在列(stations=4) ✓
+## music-ui: 侧栏「收藏电台」项已渲染(tag=action:playstation:1) ✓
+## music-ui: 点收藏电台 → 直播态入播放中心(queue=1, current=夜车 - 林晚) ✓
+## music-ui: 导航到本地曲库并复位视图(category=all) ✓
+## music-ui: 点本地音乐曲库在列(tracks=4, selected=null) ✓
+## music-ui: 专辑详情头图卡(ctx=未知专辑, sub=4 首 · 0 分钟) ✓
+## music-ui: 点「播放中心」→ 播放页占住内容区(expanded=True) ✓
+## music-ui: 播放页面包屑 = 播放中心(crumb=播放中心) ✓
+## music-ui: 唱盘海报卡为正方形(446×446) ✓
+## music-ui: 点「队列」→ 播放队列 Tab(tab=queue) ✓
+## music-ui: 队列行按队列渲染(rows=1, queue=1) ✓
+## music-ui: 收起播放页 → 音乐页面与面包屑回来 ✓
+## music-ui: 音乐馆统计卡(显示=True, tracks=4) ✓
+## music-ui: 整库随机播放入队(queue=4) ✓
+## music-ui: 最近播放摘要(summary=近 7 天播放 2 次 · 去重 2 首) ✓
+## music-ui: 播放条收藏键切换生效 ✓
+## music-ui: 播放条收藏键还原 ✓
+## music-ui: 设置页服务预设键(preset=DeepSeek) ✓
+## boundary: ask_user 已进目录 ✓
+## boundary: 能力边界收窄到音乐+ask_user ✓
+## boundary: 提示词能力边界只列已开启模块 ✓
+## boundary: 角色提示词组装在前 ✓
+## boundary: ask_user 坏参数可读报错 ✓
+## boundary: ask_user 直通回执 ✓

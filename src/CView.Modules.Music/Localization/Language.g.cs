@@ -358,6 +358,7 @@ public static class Language
         public const string Cancel = "Localization.CView_Music.View.Cancel";
         public const string CreatePlaylist = "Localization.CView_Music.View.CreatePlaylist";
         public const string DeletePlaylist = "Localization.CView_Music.View.DeletePlaylist";
+        public const string Detail = "Localization.CView_Music.View.Detail";
         public const string EmptyHint = "Localization.CView_Music.View.EmptyHint";
         public const string ExportPlaylist = "Localization.CView_Music.View.ExportPlaylist";
         public const string Favorite = "Localization.CView_Music.View.Favorite";

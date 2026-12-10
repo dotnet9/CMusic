@@ -95,9 +95,9 @@
         </Border>
       </Grid>
 
-      <!-- 快速进入 -->
+      <!-- 快速进入(原型 .section-head 单链接:探索更多居左,列 0;查看全部那样的右对齐是「标题 + 链接」行专用) -->
       <Grid Classes="sectionhead" ColumnDefinitions="*,Auto">
-        <arc:Button Grid.Column="1" Classes="linkbtn" Content="{codewf:I18n Localization.CView_Music.Home.ExploreMore}"
+        <arc:Button Classes="linkbtn" Content="{codewf:I18n Localization.CView_Music.Home.ExploreMore}"
                     Command="{Binding NavigateCommand}" CommandParameter="search" />
       </Grid>
       <ItemsControl ItemsSource="{Binding QuickLinks}" ItemTemplate="{DynamicResource QuickCardTemplate}">

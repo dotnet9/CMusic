@@ -59,6 +59,7 @@
         "ProbeFailed": "连接失败：{0}"
       },
       "View": {
+        "Detail": "详情",
         "FavoriteToggle": "♥ 收藏切换",
         "PlayAll": "播放全部",
         "EmptyHint": "这个文件夹里没有音频;换个有音乐的文件夹(左侧「切换库文件夹」),或先去「电台」听在线站点。",

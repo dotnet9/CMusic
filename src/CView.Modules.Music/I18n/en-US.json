@@ -59,6 +59,7 @@
         "ProbeFailed": "Connection failed: {0}"
       },
       "View": {
+        "Detail": "Detail",
         "FavoriteToggle": "♥ Toggle Favorites",
         "PlayAll": "Play all",
         "EmptyHint": "No audio files in this folder; pick a music folder (Switch library on the left), or visit Radio for online stations.",

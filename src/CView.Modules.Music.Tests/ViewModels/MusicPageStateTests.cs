@@ -1,5 +1,7 @@
 using CView.Modules.Music.ViewModels.Pages;
 using Xunit;
+using Lang = CView.Modules.Music.Localization.Language;
+using Tr = CView.Shell.Localization.Tr;
 
 namespace CView.Modules.Music.Tests.ViewModels;
 
@@ -45,8 +47,8 @@ public sealed class MusicPageStateTests
 
         Assert.True(page.IsDetailPage);
         Assert.Equal(showFavorite, page.ShowDetailFavorite);
-        Assert.Equal(primary, page.PrimaryCategory);
-        Assert.Equal(page.NameOf(primary), page.Crumb);
+        Assert.Equal(primary, page.PrimaryCategory); // 侧栏点亮仍归一级目的地
+        Assert.Equal(Tr.R(Lang.View.Detail), page.Crumb); // 面包屑 = 「详情」(原型 viewNames.detail,M172)
         Assert.Equal(category == MusicPageState.PlaylistDetailPrefix + "5" ? 5 : (long?)null, page.PlaylistId);
     }
 

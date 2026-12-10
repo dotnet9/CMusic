@@ -51,7 +51,9 @@ public partial class MusicRadioPage : UserControl
         var search = FilterBar.Children.OfType<ArcButton>().FirstOrDefault(b => b.Classes.Contains("primarybtn"));
         if (search is { } button)
         {
-            Grid.SetColumn(button, 0);
+            // 宽档回到第 1 列(Auto,搜索键只占自身宽);窄档单列垫底——此前无条件第 0 列 + Stretch,
+            // 宽档下按钮整条盖住输入框(M172 实机定位的回归,M167-2 引入)。
+            Grid.SetColumn(button, narrow ? 0 : 1);
             Grid.SetRow(button, narrow ? 1 : 0);
             button.HorizontalAlignment = narrow ? Avalonia.Layout.HorizontalAlignment.Left : Avalonia.Layout.HorizontalAlignment.Stretch;
         }

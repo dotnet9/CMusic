@@ -107,8 +107,11 @@ public sealed class MusicPageState : ObservableObject
         _ => Category,
     };
 
-    /// <summary>内容顶栏面包屑:当前一级目的地的名字(曲库各 Tab 与详情都显示「本地曲库」)。</summary>
-    public string Crumb => NameOf(PrimaryCategory);
+    /// <summary>
+    /// 内容顶栏面包屑(原型 viewNames):详情页 = 「详情」(专辑/歌手/歌单共用一页,原型同文案);
+    /// 其余显示一级目的地名(PrimaryCategory 只管侧栏点亮,不进面包屑)。
+    /// </summary>
+    public string Crumb => IsDetailCategory(Category) ? Tr.R(Lang.View.Detail) : NameOf(PrimaryCategory);
 
     /// <summary>曲库页 Tab 行可见的 Tab(歌曲/专辑/歌手 + 最常听)。</summary>
     public ObservableCollection<CategoryChipViewModel> LibraryTabs { get; } = [];
