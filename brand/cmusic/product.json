@@ -52,6 +52,22 @@
       "titleEn": "Play Sunset Lover",
       "detailEn": "Play by name",
       "promptEn": "Play Sunset Lover"
+    },
+    {
+      "title": "添加一个电台源",
+      "detail": "电台源管理",
+      "prompt": "添加一个电台源",
+      "titleEn": "Add a radio source",
+      "detailEn": "Radio sources",
+      "promptEn": "Add a radio source"
+    },
+    {
+      "title": "帮我建一个歌单",
+      "detail": "创建歌单",
+      "prompt": "帮我建一个歌单",
+      "titleEn": "Create a playlist",
+      "detailEn": "Create playlist",
+      "promptEn": "Create a playlist"
     }
   ]
 }

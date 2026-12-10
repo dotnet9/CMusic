@@ -260,7 +260,8 @@ public sealed class AiConversationUiTests : MusicUiTests
             Assert.StartsWith("Hi!", welcome.Text);
             var suggestions = app.Keys("aisugg").Select(b => HeadlessUi.TextOf(b) ?? string.Empty);
             Assert.Equal("Find songs by Tycho", suggestions.First());
-            Assert.Equal("Play Sunset Lover", suggestions.Last());
+            Assert.Equal(6, suggestions.Count()); // 原型 .suggestions 六枚
+            Assert.Equal("Create a playlist", suggestions.Last());
         }
         finally
         {

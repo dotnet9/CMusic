@@ -75,7 +75,7 @@ public partial class MainWindow : ArcWindow
         }
     }
 
-    /// <summary>全局键盘:空格=播放/暂停,Media 键四连(PlayPause/Next/Previous/Stop);设置页里 Esc=「← 返回」;打字焦点在输入框时让路。</summary>
+    /// <summary>全局键盘:空格=播放/暂停,Media 键四连(PlayPause/Next/Previous/Stop),↑/↓ 音量(播放页展开时接管,↑ 解除静音/↓ 到 0 静音);设置页里 Esc=「← 返回」;打字焦点在输入框时让路。</summary>
     private void OnWindowKeyDown(object? sender, Avalonia.Input.KeyEventArgs e)
     {
         if (DataContext is not MusicAppViewModel vm)
@@ -135,12 +135,12 @@ public partial class MainWindow : ArcWindow
                 e.Handled = true;
                 break;
             case Avalonia.Input.Key.Up when nowPlaying.IsExpanded:
-                // 原型 ↑/↓:音量 ±5。只在播放页占住内容区时接管——列表页的方向键留给键盘导航。
-                nowPlaying.VolumePercent = Math.Min(100, nowPlaying.VolumePercent + 5);
+                // 原型 ↑/↓:音量 ±5(↑ 解除静音,↓ 到 0 静音)。只在播放页占住内容区时接管——列表页的方向键留给键盘导航。
+                nowPlaying.NudgeVolume(+5);
                 e.Handled = true;
                 break;
             case Avalonia.Input.Key.Down when nowPlaying.IsExpanded:
-                nowPlaying.VolumePercent = Math.Max(0, nowPlaying.VolumePercent - 5);
+                nowPlaying.NudgeVolume(-5);
                 e.Handled = true;
                 break;
         }

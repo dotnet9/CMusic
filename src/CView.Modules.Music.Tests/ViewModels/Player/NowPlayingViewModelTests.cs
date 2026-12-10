@@ -93,7 +93,10 @@ public sealed class NowPlayingViewModelTests : IDisposable
         await vm.PlayQueueAsync(ThreeItems(), 0);
         await vm.PlayQueueAsync([new NowPlayingItem("新歌", Kind: NowPlayingKinds.Local, PlayTarget: "http://test/new.mp3")], 0);
 
-        Assert.Equal(new string?[] { "歌一", "新歌" }, published);
+        // 同一首歌会被广播多次(游标变化的高亮同步 + 队列替换的显式发布点,后者正是本用例钉住的语义);
+        // 按相邻去重后断言「广播出去的曲目序列」。
+        var distinct = published.Where((t, i) => i == 0 || t != published[i - 1]).ToArray();
+        Assert.Equal(new string?[] { "歌一", "新歌" }, distinct);
         Assert.Equal("新歌", vm.CurrentItem!.Title);
     }
 
@@ -317,6 +320,79 @@ public sealed class NowPlayingViewModelTests : IDisposable
 
         vm.Volume = 0.3;
         Assert.Equal(0.3, vm.Session!.Volume, precision: 2);
+    }
+
+    [Fact]
+    public async Task Volume_Zero_MutesSession_AndAboveZero_Unmutes()
+    {
+        // 原型滑条语义:音量改到 0 即静音,离开 0 即解除(写穿同一联动)。
+        var vm = CreateVm(this);
+        await vm.PlayQueueAsync(ThreeItems(), 0);
+
+        vm.VolumePercent = 0;
+        Assert.True(vm.Session!.IsMuted);
+
+        vm.VolumePercent = 30;
+        Assert.False(vm.Session!.IsMuted);
+    }
+
+    [Fact]
+    public async Task NudgeVolume_Up_Unmutes_AndSteps()
+    {
+        // 原型 ↑:升档即解除静音(音量未到顶,经 OnVolumeChanged 联动解除)。
+        var vm = CreateVm(this);
+        await vm.PlayQueueAsync(ThreeItems(), 0);
+        vm.VolumePercent = 70;
+        vm.Session!.IsMuted = true;
+
+        vm.NudgeVolume(+5);
+
+        Assert.Equal(75, vm.VolumePercent);
+        Assert.False(vm.Session!.IsMuted);
+    }
+
+    [Fact]
+    public async Task NudgeVolume_Up_AtTheTop_StillUnmutes()
+    {
+        // 原型 ↑ 在音量已到 100 时也解除静音:音量不再变化,须显式解除。
+        var vm = CreateVm(this);
+        await vm.PlayQueueAsync(ThreeItems(), 0);
+        vm.VolumePercent = 100;
+        vm.Session!.IsMuted = true;
+
+        vm.NudgeVolume(+5);
+
+        Assert.Equal(100, vm.VolumePercent);
+        Assert.False(vm.Session!.IsMuted);
+    }
+
+    [Fact]
+    public async Task NudgeVolume_Down_ToZero_Mutes()
+    {
+        // 原型 ↓:音量落到 0 即静音。
+        var vm = CreateVm(this);
+        await vm.PlayQueueAsync(ThreeItems(), 0);
+        vm.VolumePercent = 5;
+
+        vm.NudgeVolume(-5);
+
+        Assert.Equal(0, vm.VolumePercent);
+        Assert.True(vm.Session!.IsMuted);
+    }
+
+    [Fact]
+    public async Task NudgeVolume_Down_Midway_Unmutes()
+    {
+        // 降档未到 0:原型规则 muted=volume===0——中途降档同样解除静音。
+        var vm = CreateVm(this);
+        await vm.PlayQueueAsync(ThreeItems(), 0);
+        vm.VolumePercent = 40;
+        vm.Session!.IsMuted = true;
+
+        vm.NudgeVolume(-5);
+
+        Assert.Equal(35, vm.VolumePercent);
+        Assert.False(vm.Session!.IsMuted);
     }
 
     [Fact]

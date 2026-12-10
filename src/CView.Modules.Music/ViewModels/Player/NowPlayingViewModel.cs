@@ -304,6 +304,7 @@ public partial class NowPlayingViewModel : ObservableObject
         if (Session is { } session)
         {
             session.Volume = value;
+            session.IsMuted = value <= 0; // 原型语义:音量改到 0 即静音,离开 0 即解除(滑条与键盘同一规则)
         }
 
         SaveSettings(_eqPreset);
@@ -532,6 +533,27 @@ public partial class NowPlayingViewModel : ObservableObject
     /// <summary>静音切换(转发当前会话;静音态随会话,音量值单独持久化)。</summary>
     [RelayCommand]
     private void ToggleMute() => Session?.ToggleMuteCommand.Execute(null);
+
+    /// <summary>
+    /// 键盘音量步进(原型 ↑/↓ 全局键,M139 的接法 + 静音联动):
+    /// 升档解除静音——音量已到 100 时不再触发 OnVolumeChanged,这里补一次显式解除;
+    /// 降档走 Volume 写穿——落到 0 即静音(与滑条同一联动)。
+    /// </summary>
+    public void NudgeVolume(int deltaPercent)
+    {
+        if (deltaPercent > 0)
+        {
+            VolumePercent = Math.Min(100, VolumePercent + deltaPercent);
+            if (Session is { } session && session.IsMuted)
+            {
+                session.IsMuted = false;
+            }
+
+            return;
+        }
+
+        VolumePercent = Math.Max(0, VolumePercent + deltaPercent);
+    }
 
     /// <summary>桌面歌词开关。</summary>
     [RelayCommand]

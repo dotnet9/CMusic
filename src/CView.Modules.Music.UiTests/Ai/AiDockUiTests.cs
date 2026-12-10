@@ -16,14 +16,14 @@ using Tr = CView.Shell.Localization.Tr;
 namespace CView.Modules.Music.UiTests.Ai;
 
 /// <summary>
-/// AI 浮窗(原型 .ai-panel)在真产品壳里的样子与交互:侧栏入口展开、单层头、欢迎气泡 + 四个建议键(点一下即发送)、
+/// AI 浮窗(原型 .ai-panel)在真产品壳里的样子与交互:侧栏入口展开、单层头、欢迎气泡 + 六枚建议键(点一下即发送)、
 /// 气泡化对话(用户靠右深红、助手靠左)、输入行回车发送、✕ 收起、落在播放条上方。
 /// 模型是脚本化的(TestSupport/ScriptedLlmHandler),对话循环不碰网络。
 /// </summary>
 public sealed class AiDockUiTests : MusicUiTests
 {
     [Fact]
-    public Task SidebarEntry_OpensTheDock_WithThePrototypeHead_WelcomeBubble_AndFourSuggestions() => Ui(async () =>
+    public Task SidebarEntry_OpensTheDock_WithThePrototypeHead_WelcomeBubble_AndSixSuggestions() => Ui(async () =>
     {
         using var app = new ScriptedAiApp();
         await app.OpenLibraryAsync();
@@ -54,10 +54,10 @@ public sealed class AiDockUiTests : MusicUiTests
         Assert.Equal(new Thickness(11, 13), welcome.Padding);
         Assert.Equal(Color.Parse("#252A30"), ((ISolidColorBrush)welcome.Background!).Color); // 变量 bubble
 
-        // 四个建议键(原型 .suggestions):左对齐、sugg 底、sugg-line 描边、10 圆角、内边距 10、11px
+        // 六枚建议键(原型 .suggestions):左对齐、sugg 底、sugg-line 描边、10 圆角、内边距 10、11px
         var suggestions = app.Keys("aisugg");
         Assert.Equal(
-            ["帮我找一下 Tycho 的歌曲", "看看我收藏了哪些歌", "统计一下我的音乐库", "播放 Sunset Lover"],
+            ["帮我找一下 Tycho 的歌曲", "看看我收藏了哪些歌", "统计一下我的音乐库", "播放 Sunset Lover", "添加一个电台源", "帮我建一个歌单"],
             suggestions.Select(b => HeadlessUi.TextOf(b) ?? string.Empty));
         var key = suggestions[0];
         Assert.Equal(HorizontalAlignment.Stretch, key.HorizontalAlignment);
