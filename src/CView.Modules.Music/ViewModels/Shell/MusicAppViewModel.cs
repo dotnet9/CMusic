@@ -437,6 +437,12 @@ public partial class MusicAppViewModel : ShellViewModel, IDisposable
     /// <summary>手机 / 平板平台(没有侧栏可用):版式恒按窄档。桌面窄窗同样落窄档,由 <see cref="Layout" /> 按宽度算。</summary>
     public bool IsMobileShell => CView.Shell.Views.AppDialogs.IsMobile;
 
+    /// <summary>
+    /// 宿主请求启动续播(<c>--resume</c> 命令行开关):开库装回队列快照后直接从游标起播,
+    /// 验证/演示用;平时不带开关仍是「装回不自动播」(M110)。
+    /// </summary>
+    public bool RequestStartupResume { get; set; }
+
     /// <summary>标题栏齿轮 / 旧移动端 Tab 的入口(参数是模块键:settings / music …)。</summary>
     [RelayCommand]
     private Task SelectTab(string? module) => NavigateToAsync(module ?? "music");
@@ -472,7 +478,14 @@ public partial class MusicAppViewModel : ShellViewModel, IDisposable
             await SeedBuiltinRadioAsync(music.SourceList);
         }
 
-        NowPlaying?.RestoreQueueSnapshot(); // 退出队列恢复(M110;装回不自动播)
+        if (RequestStartupResume && NowPlaying is { } nowPlaying)
+        {
+            await nowPlaying.ResumeSnapshotAsync(); // --resume 启动开关:装回后直接从游标起播(验证/演示用)
+        }
+        else
+        {
+            NowPlaying?.RestoreQueueSnapshot(); // 退出队列恢复(M110;装回不自动播)
+        }
 
         if (_session is { } session && !string.IsNullOrWhiteSpace(session.PhotoRoot))
         {

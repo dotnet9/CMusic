@@ -98,6 +98,18 @@ public sealed class ProductContractTests
         Assert.Contains("MinHeight=\"380\"", titleBar);
     }
 
+    [Fact]
+    public void StartupResumeSwitch_IsWiredFromCommandLineArgs()
+    {
+        // --resume 启动开关(M169):桌面宿主把参数接到外壳的 RequestStartupResume,
+        // 开库装回快照后直接起播;平时不带开关仍是「装回不自动播」(M110)。
+        var root = FindRepoRoot();
+        var app = File.ReadAllText(Path.Combine(root, "src", "CMusic.App", "App.axaml.cs"));
+
+        Assert.Contains("RequestStartupResume", app);
+        Assert.Contains("\"--resume\"", app);
+    }
+
     internal static string FindRepoRoot()
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);

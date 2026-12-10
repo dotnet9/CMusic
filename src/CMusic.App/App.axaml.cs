@@ -56,6 +56,8 @@ public partial class App : Avalonia.Application
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             var mainVm = AppHost.Services.GetRequiredService<MusicAppViewModel>();
+            // --resume 启动开关:开库装回队列快照后直接从游标起播(验证/演示用;平时装回不自动播,M110)。
+            mainVm.RequestStartupResume = desktop.Args.Contains("--resume");
             // 外观赶在首帧之前套上(上次选的深浅):壳视图 Loaded 里那次因幂等不会重复套。
             mainVm.Appearance.Initialize();
             desktop.MainWindow = new MainWindow { DataContext = mainVm };

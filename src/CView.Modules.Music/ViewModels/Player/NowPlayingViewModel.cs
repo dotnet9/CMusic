@@ -205,6 +205,21 @@ public partial class NowPlayingViewModel : ObservableObject
         return true;
     }
 
+    /// <summary>
+    /// 恢复队列快照并从游标起播(<c>--resume</c> 启动开关用):装载与 <see cref="RestoreQueueSnapshot"/> 同一套,
+    /// 装回成功后直接播游标曲目;无快照或空队列返回 false 不扰启动。
+    /// </summary>
+    public async Task<bool> ResumeSnapshotAsync()
+    {
+        if (!RestoreQueueSnapshot() || Queue.Count == 0)
+        {
+            return false;
+        }
+
+        await PlayAtAsync(CurrentIndex);
+        return true;
+    }
+
     /// <summary>当前条目封面位图(本地文件/在线 URL;null 回落图标)。</summary>
     [ObservableProperty]
     public partial Avalonia.Media.Imaging.Bitmap? CoverImage { get; private set; }

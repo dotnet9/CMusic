@@ -504,6 +504,31 @@ public sealed class NowPlayingViewModelTests : IDisposable
         Assert.Equal("歌二", restored.Session!.Title);
     }
 
+    [Fact]
+    public async Task ResumeSnapshotAsync_RestoresAndPlaysTheCursorTrack()
+    {
+        // --resume 启动开关:同一套装载,装回成功后直接起播游标曲目(验证/演示用)。
+        var source = CreateVm(this);
+        await source.PlayQueueAsync(ThreeItems(), 0);
+        source.SaveQueueSnapshot();
+
+        var vm = CreateVm(this);
+        Assert.True(await vm.ResumeSnapshotAsync());
+
+        Assert.Equal(0, vm.CurrentIndex);
+        Assert.True(vm.HasSession); // 与 RestoreQueueAsync 的「不自动播」相对:续播开关装回即播
+        Assert.Equal("歌一", vm.Session!.Title);
+    }
+
+    [Fact]
+    public async Task ResumeSnapshotAsync_WithoutASnapshot_ReturnsFalse()
+    {
+        var vm = CreateVm(this); // 本测试类独享临时目录,无快照可装
+
+        Assert.False(await vm.ResumeSnapshotAsync());
+        Assert.False(vm.HasSession);
+    }
+
     [Theory]
     [InlineData(-10, 0)]
     [InlineData(99, 2)]
