@@ -191,12 +191,15 @@ public sealed partial class MusicHomeViewModel : ObservableObject, IMusicPage, I
 
     /// <summary>整库随机播放(Hero 主键):全部曲目洗牌入队从头起播,随机一首计一次播放。</summary>
     [RelayCommand]
-    private void ShuffleAll()
+    private void ShuffleAll() => ShuffleAllAsync();
+
+    /// <summary>整库随机的异步主体(Hero 键经命令走这里;--resume 回落等宿主路径直接 await 同一实现)。</summary>
+    public Task ShuffleAllAsync()
     {
         var tracks = _library.All();
         if (tracks.Count == 0)
         {
-            return;
+            return Task.CompletedTask;
         }
 
         var items = MusicQueueItems.FromTracks(_root, tracks).ToList();
@@ -208,6 +211,7 @@ public sealed partial class MusicHomeViewModel : ObservableObject, IMusicPage, I
 
         _eventBus.Publish(new MusicPlayRequestedEvent(items, 0,
             Tr.R(Lang.Home.ShuffleStarted), tracks[Random.Shared.Next(tracks.Count)].FilePath));
+        return Task.CompletedTask;
     }
 
     /// <summary>精选专辑悬停播放:整张入队。</summary>

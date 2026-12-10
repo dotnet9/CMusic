@@ -480,7 +480,15 @@ public partial class MusicAppViewModel : ShellViewModel, IDisposable
 
         if (RequestStartupResume && NowPlaying is { } nowPlaying)
         {
-            await nowPlaying.ResumeSnapshotAsync(); // --resume 启动开关:装回后直接从游标起播(验证/演示用)
+            // --resume 启动开关:装回快照直接从游标起播。整队不可播(空快照 / 全是在线曲且源起播全失败,
+            // 如 GD 上游宕机)时回落整库随机一首——验证/演示场景保证「启动即有声」。
+            if (!await nowPlaying.ResumeSnapshotAsync() || !nowPlaying.HasSession)
+            {
+                if (MusicModule is { } module)
+                {
+                    await module.Home.ShuffleAllAsync();
+                }
+            }
         }
         else
         {

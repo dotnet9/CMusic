@@ -83,6 +83,38 @@ public sealed class MusicHomeViewModelTests : IDisposable
     }
 
     [Fact]
+    public async Task ShuffleAllAsync_PublishesTheSameQueue_AsTheAwaitableEntry()
+    {
+        // --resume 回落路径的直连入口(M169 补):与 Hero 命令同一实现,宿主可 await。
+        await _lib.Home.ShuffleAllAsync();
+
+        var request = Assert.Single(_plays);
+        Assert.Equal(3, request.Items.Count);
+        Assert.Equal(0, request.StartIndex);
+        Assert.Contains(request.BumpPath, new[] { "a.mp3", "b.mp3", "c.mp3" });
+        Assert.StartsWith("Localization.CView_Music.Home.ShuffleStarted", request.StatusText);
+    }
+
+    [Fact]
+    public async Task ShuffleAllAsync_WithEmptyLibrary_PublishesNothing()
+    {
+        using var empty = new MusicTestLibrary();
+        var plays = new List<MusicPlayRequestedEvent>();
+        void Capture(MusicPlayRequestedEvent e) => plays.Add(e);
+        empty.Bus.Subscribe(Capture);
+        empty.Module.Reload();
+        try
+        {
+            await empty.Home.ShuffleAllAsync();
+            Assert.Empty(plays); // 空库不发起播请求
+        }
+        finally
+        {
+            empty.Bus.Unsubscribe(Capture);
+        }
+    }
+
+    [Fact]
     public void PlayAlbum_EnqueuesAlbumTracksFromTheTop()
     {
         _lib.Home.PlayAlbumCommand.Execute(_lib.Home.Albums[0]);
