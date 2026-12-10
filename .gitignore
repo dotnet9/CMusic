@@ -437,3 +437,4 @@ build/
 
 # 运行时截图产物(shot-cmusic.ps1 输出)
 tools/cmusic-shot*.png
+tools/app-run.log
