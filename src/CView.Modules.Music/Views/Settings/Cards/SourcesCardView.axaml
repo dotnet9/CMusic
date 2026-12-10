@@ -1,0 +1,92 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:arc="https://github.com/AIDotNet/TKCode.Arc"
+             xmlns:codewf="https://codewf.com"
+             xmlns:controls="using:CView.Modules.Music.Views.Settings.Controls"
+             xmlns:skin="using:CView.Modules.Music.Views.Controls"
+             xmlns:vm="using:CView.Modules.Music.ViewModels.Settings.Cards"
+             x:Class="CView.Modules.Music.Views.Settings.Cards.SourcesCardView"
+             x:DataType="vm:SourcesCard">
+
+  <!-- 设置页「在线音源」卡(M171,恢复随卡删除的入口):源行列表(电台页同一 SourceRowTemplate,
+       「×」移除走同一确认) + 添加表单(类型单选 / 名称可选 / 地址必填,错误留行内)。
+       自建 Music-Api 实例在这里接入——「稳定免费完整音乐源」的正解是自建,公共实例只是演示场。 -->
+  <UserControl.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="avares://CView.Modules.Music/Views/Controls/MusicTemplates.axaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </UserControl.Resources>
+
+  <UserControl.Styles>
+    <Style Selector="RadioButton.rowopt">
+      <Setter Property="Foreground" Value="{DynamicResource CViewNavText}" />
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <StackPanel Orientation="Horizontal" Spacing="5">
+            <Ellipse Name="Dot" Width="10" Height="10" VerticalAlignment="Center"
+                     Fill="Transparent" Stroke="{TemplateBinding Foreground}" StrokeThickness="1.2" />
+            <ContentPresenter Content="{TemplateBinding Content}" VerticalAlignment="Center" />
+          </StackPanel>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="RadioButton.rowopt:checked">
+      <Setter Property="Foreground" Value="{arc:ArcDesignTokenResource Accent}" />
+    </Style>
+    <Style Selector="RadioButton.rowopt:checked /template/ Ellipse#Dot">
+      <Setter Property="Fill" Value="{arc:ArcDesignTokenResource Accent}" />
+    </Style>
+  </UserControl.Styles>
+
+  <controls:SettingsCard Title="{codewf:I18n Localization.CView_Music.Settings.SourcesSection}">
+    <StackPanel>
+
+      <!-- 源行(全部类型:搜歌源 + 电台源;电台页只示电台源,这里是全量管理面) -->
+      <ItemsControl IsVisible="{Binding HasSources}" Margin="6,0,0,2"
+                    ItemsSource="{Binding List.Rows}" ItemTemplate="{DynamicResource SourceRowTemplate}" />
+
+      <!-- 无源引导(开库前或清空后):一句话 + 指向添加表单 -->
+      <TextBlock Classes="settinghint" Margin="6,2,0,2" TextWrapping="Wrap"
+                 IsVisible="{Binding !HasSources}"
+                 Text="{codewf:I18n Localization.CView_Music.Settings.SourcesEmptyHint}" />
+
+      <!-- 添加表单:类型单选(rowopt,同外观卡键面) + 名称/地址 + 添加键;错误留行内 -->
+      <StackPanel IsVisible="{Binding Form}" Margin="6,8,0,0">
+        <StackPanel Orientation="Horizontal" Spacing="14">
+          <RadioButton Classes="rowopt" GroupName="sourceKind"
+                       Content="{Binding Form.ApiKindLabel}"
+                       Command="{Binding Form.SelectKindCommand}" CommandParameter="musicapi"
+                       IsChecked="{Binding Form.IsApiKind, Mode=OneWay}" />
+          <RadioButton Classes="rowopt" GroupName="sourceKind"
+                       Content="{Binding Form.GdKindLabel}"
+                       Command="{Binding Form.SelectKindCommand}" CommandParameter="gdmusic"
+                       IsChecked="{Binding Form.IsGdKind, Mode=OneWay}" />
+          <RadioButton Classes="rowopt" GroupName="sourceKind"
+                       Content="{Binding Form.M3uKindLabel}"
+                       Command="{Binding Form.SelectKindCommand}" CommandParameter="m3u"
+                       IsChecked="{Binding Form.IsM3uKind, Mode=OneWay}" />
+        </StackPanel>
+        <Grid ColumnDefinitions="*,*" ColumnSpacing="10" Margin="0,8,0,0">
+          <arc:Input skin:InputSkin.Apply="True" Grid.Column="0"
+                     Text="{Binding Form.Name, Mode=TwoWay}"
+                     PlaceholderText="{codewf:I18n Localization.CView_Music.Settings.SourceNamePlaceholder}" />
+          <arc:Input skin:InputSkin.Apply="True" Grid.Column="1"
+                     Text="{Binding Form.Url, Mode=TwoWay}"
+                     PlaceholderText="{Binding Form.UrlPlaceholder}" />
+        </Grid>
+        <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,8,0,0">
+          <arc:Button Classes="secondarybtn" Padding="12,8"
+                      Command="{Binding Form.SubmitCommand}"
+                      Content="{codewf:I18n Localization.CView_Music.Settings.SourceAdd}" />
+          <TextBlock Classes="settinghint" VerticalAlignment="Center" TextWrapping="Wrap"
+                     IsVisible="{Binding Form.Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                     Text="{Binding Form.Error}" Foreground="#E58B98" />
+        </StackPanel>
+      </StackPanel>
+    </StackPanel>
+  </controls:SettingsCard>
+</UserControl>

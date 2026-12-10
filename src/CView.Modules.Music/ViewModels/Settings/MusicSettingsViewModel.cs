@@ -28,6 +28,8 @@ public sealed class MusicSettingsViewModel : ObservableObject, IDisposable
         _shell = shell;
         Appearance = new AppearanceCard(shell.Appearance, () => shell.LanguagePreference, ApplyLanguage);
         Ai = new AiCard(shell, eventBus);
+        // 「在线音源」卡(M171,恢复随卡删除的入口):清单现取自当前模块(换库随新清单),不缓存实例。
+        Sources = new SourcesCard(() => shell.MusicModule?.SourceList);
         About = new AboutCard(shell.Product, AppVersion.Of(Assembly.GetEntryAssembly() ?? typeof(MusicSettingsViewModel).Assembly));
         BackCommand = new RelayCommand(() => _ = BackAsync());
         shell.PropertyChanged += OnShellChanged;
@@ -43,6 +45,9 @@ public sealed class MusicSettingsViewModel : ObservableObject, IDisposable
     /// <summary>「AI 助理」卡。</summary>
     public AiCard Ai { get; }
 
+    /// <summary>「在线音源」卡(M171):自建 Music-Api / GD 兼容 / M3U 源在这里接入。</summary>
+    public SourcesCard Sources { get; }
+
     /// <summary>「关于」卡。</summary>
     public AboutCard About { get; }
 
@@ -54,6 +59,7 @@ public sealed class MusicSettingsViewModel : ObservableObject, IDisposable
     {
         Appearance.Refresh();
         Ai.Refresh();
+        Sources.Refresh(); // 源清单现取现刷(M171):行增删/换库后卡面跟上
     }
 
     /// <summary>「← 返回」:回进设置前所在的模块。</summary>
@@ -91,5 +97,6 @@ public sealed class MusicSettingsViewModel : ObservableObject, IDisposable
         _shell.LanguageChanged -= OnLanguageChanged;
         Appearance.Dispose();
         Ai.Dispose();
+        Sources.Dispose(); // 掐断对旧行集合的订阅(M171)
     }
 }

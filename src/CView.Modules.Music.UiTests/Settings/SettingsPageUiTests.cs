@@ -100,28 +100,30 @@ public sealed class SettingsPageUiTests : MusicUiTests
 
         var cards = VisibleCards(app.Window).ToList();
 
-        // 卡序(原型定稿):外观 | AI 助理 / 关于 | 本地语言模型 / MCP(末行单卡)
+        // 卡序(M171 六卡):外观 | AI 助理 / 在线音源 | 关于 | 本地语言模型 / MCP(末行单卡)
         Assert.Equal(
         [
             Tr.R(Lang.Settings.AppearanceSection),
             Tr.R(Lang.Settings.AiSection),
+            Tr.R(Lang.Settings.SourcesSection),
             Tr.R(Lang.Settings.AboutSection),
             Tr.R(ShellLang.Settings.LocalLlmTitle),
             Tr.R(ShellLang.Settings.McpTitle),
         ], cards.Select(c => c.Title).ToList());
 
-        // 宽窗(原型 > 1050px):外观 | AI 同行;关于 | 本地模型 同行;MCP 落末行
+        // 宽窗(原型 > 1050px):外观 | AI 同行;在线音源 | 关于 同行;本机模型 | MCP 末行
         Assert.Equal(TopLeft(cards[0], app.Window).Y, TopLeft(cards[1], app.Window).Y, 1);
         Assert.True(TopLeft(cards[1], app.Window).X > TopLeft(cards[0], app.Window).X);
         Assert.Equal(TopLeft(cards[2], app.Window).Y, TopLeft(cards[3], app.Window).Y, 1);
         Assert.True(TopLeft(cards[4], app.Window).Y > TopLeft(cards[2], app.Window).Y);
+        Assert.Equal(TopLeft(cards[4], app.Window).Y, TopLeft(cards[5], app.Window).Y, 1);
 
         app.Window.Width = 1000; // 窄窗(原型 ≤ 1050px):落成单列
         await HeadlessUi.SettleAsync();
 
         Assert.Equal(TopLeft(cards[0], app.Window).X, TopLeft(cards[1], app.Window).X, 1);
         Assert.True(TopLeft(cards[1], app.Window).Y > TopLeft(cards[0], app.Window).Y);
-        Assert.True(TopLeft(cards[4], app.Window).Y > TopLeft(cards[3], app.Window).Y);
+        Assert.True(TopLeft(cards[5], app.Window).Y > TopLeft(cards[4], app.Window).Y);
     });
 
     [Fact]
@@ -132,8 +134,8 @@ public sealed class SettingsPageUiTests : MusicUiTests
         await app.OpenSettingsAsync();
         var cards = VisibleCards(app.Window).ToList();
 
-        // 五张卡两列排(外观 | AI 助理 / 关于 | 本地语言模型 / MCP 单卡):第一、二行各自的高度 = 该行最高的一张
-        Assert.Equal(5, cards.Count);
+        // 六张卡两列排(M171:外观 | AI 助理 / 在线音源 | 关于 / 本地语言模型 | MCP):行高 = 该行最高的一张
+        Assert.Equal(6, cards.Count);
         Assert.Equal(TopLeft(cards[0], app.Window).Y, TopLeft(cards[1], app.Window).Y, 1);
         Assert.Equal(cards[0].Bounds.Height, cards[1].Bounds.Height, 1);
         Assert.Equal(TopLeft(cards[2], app.Window).Y, TopLeft(cards[3], app.Window).Y, 1);
