@@ -6,8 +6,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\CView.Core\CView.Core.csproj" />
-    <ProjectReference Include="..\CView.Playback\CView.Playback.csproj" />
+    <ProjectReference Include="..\CMusic.Core\CMusic.Core.csproj" />
+    <ProjectReference Include="..\CMusic.Playback\CMusic.Playback.csproj" />
   </ItemGroup>
 
 </Project>
