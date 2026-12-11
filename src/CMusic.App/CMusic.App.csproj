@@ -2,21 +2,21 @@
 
   <PropertyGroup>
     <!-- CMusic 产品薄壳:桌面默认单目标;移动端按开关追加(需先装对应 workload)。
-         dotnet build -p:CVIEW_MOBILE=true -f net11.0-android   (Windows 可构建可部署)
-         dotnet build -p:CVIEW_IOS=true    -f net11.0-ios       (Windows 仅编译;打包须 macOS) -->
+         dotnet build -p:CMUSIC_MOBILE=true -f net11.0-android   (Windows 可构建可部署)
+         dotnet build -p:CMUSIC_IOS=true    -f net11.0-ios       (Windows 仅编译;打包须 macOS) -->
     <TargetFrameworks>net11.0</TargetFrameworks>
     <!-- Android 包名(缺失时默认拼出 CMusic.CMusic 这类错包名) -->
     <ApplicationId Condition="'$(TargetFramework)' == 'net11.0-android'">com.dotnet9.cmusic</ApplicationId>
-    <TargetFrameworks Condition="'$(CVIEW_MOBILE)' == 'true'">net11.0;net11.0-android</TargetFrameworks>
-    <TargetFrameworks Condition="'$(CVIEW_IOS)' == 'true'">net11.0;net11.0-ios</TargetFrameworks>
-    <RuntimeIdentifiers Condition="'$(CVIEW_IOS)' == 'true'">iossimulator-x64;ios-arm64</RuntimeIdentifiers>
+    <TargetFrameworks Condition="'$(CMUSIC_MOBILE)' == 'true'">net11.0;net11.0-android</TargetFrameworks>
+    <TargetFrameworks Condition="'$(CMUSIC_IOS)' == 'true'">net11.0;net11.0-ios</TargetFrameworks>
+    <RuntimeIdentifiers Condition="'$(CMUSIC_IOS)' == 'true'">iossimulator-x64;ios-arm64</RuntimeIdentifiers>
     <AssemblyName>CMusic</AssemblyName>
     <OutputType Condition="'$(TargetFramework)' == 'net11.0'">WinExe</OutputType>
     <OutputType Condition="'$(TargetFramework)' != 'net11.0' and '$(TargetFramework)' != ''">Exe</OutputType>
     <BuiltInComInteropSupport Condition="'$(TargetFramework)' == 'net11.0'">true</BuiltInComInteropSupport>
     <SupportedOSPlatformVersion Condition="'$(TargetFramework)' == 'net11.0-android'">24</SupportedOSPlatformVersion>
     <SupportedOSPlatformVersion Condition="'$(TargetFramework)' == 'net11.0-ios'">13.0</SupportedOSPlatformVersion>
-    <RuntimeIdentifiers Condition="'$(CVIEW_MOBILE)' == 'true'">android-arm64;android-x64</RuntimeIdentifiers>
+    <RuntimeIdentifiers Condition="'$(CMUSIC_MOBILE)' == 'true'">android-arm64;android-x64</RuntimeIdentifiers>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
     <ApplicationIcon Condition="'$(TargetFramework)' == 'net11.0'">..\..\logo.ico</ApplicationIcon>
     <ApplicationManifest Condition="'$(TargetFramework)' == 'net11.0'">app.manifest</ApplicationManifest>
@@ -70,10 +70,10 @@
                   Link="Assets\Resources\Sources\music-radio.json" />
     <AndroidAsset Include="..\..\brand\cmusic\product.json" CopyToOutputDirectory="PreserveNewest"
                   Link="Assets\brand\cmusic\product.json" />
-    <AndroidAsset Include="..\..\src\CView.Shell\I18n\**\*.json" CopyToOutputDirectory="PreserveNewest"
-                  Link="Assets\I18n\CView.Shell\%(Filename)%(Extension)" />
-    <AndroidAsset Include="..\..\src\CView.Modules.Music\I18n\**\*.json" CopyToOutputDirectory="PreserveNewest"
-                  Link="Assets\I18n\CView.Modules.Music\%(Filename)%(Extension)" />
+    <AndroidAsset Include="..\..\src\CMusic.Shell\I18n\**\*.json" CopyToOutputDirectory="PreserveNewest"
+                  Link="Assets\I18n\CMusic.Shell\%(Filename)%(Extension)" />
+    <AndroidAsset Include="..\..\src\CMusic.Modules.Music\I18n\**\*.json" CopyToOutputDirectory="PreserveNewest"
+                  Link="Assets\I18n\CMusic.Modules.Music\%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>
@@ -95,14 +95,14 @@
 
   <ItemGroup>
     <!-- 移动端必须显式锚定子项目 android TFM:默认引用协商会回落 Directory.Build.props 的 net11.0,导致桌面版 Shell(含 UseArcVideoNative)进 APK 而启动崩溃 -->
-    <ProjectReference Include="..\CView.Shell\CView.Shell.csproj"
+    <ProjectReference Include="..\CMusic.Shell\CMusic.Shell.csproj"
                       SetTargetFramework="TargetFramework=net11.0-android"
                       Condition="'$(TargetFramework)' == 'net11.0-android'" />
-    <ProjectReference Include="..\CView.Shell\CView.Shell.csproj" Condition="'$(TargetFramework)' != 'net11.0-android'" />
-    <ProjectReference Include="..\CView.Modules.Music\CView.Modules.Music.csproj"
+    <ProjectReference Include="..\CMusic.Shell\CMusic.Shell.csproj" Condition="'$(TargetFramework)' != 'net11.0-android'" />
+    <ProjectReference Include="..\CMusic.Modules.Music\CMusic.Modules.Music.csproj"
                       SetTargetFramework="TargetFramework=net11.0-android"
                       Condition="'$(TargetFramework)' == 'net11.0-android'" />
-    <ProjectReference Include="..\CView.Modules.Music\CView.Modules.Music.csproj" Condition="'$(TargetFramework)' != 'net11.0-android'" />
+    <ProjectReference Include="..\CMusic.Modules.Music\CMusic.Modules.Music.csproj" Condition="'$(TargetFramework)' != 'net11.0-android'" />
   </ItemGroup>
 
   <ItemGroup Condition="'$(TargetFramework)' == 'net11.0'">
