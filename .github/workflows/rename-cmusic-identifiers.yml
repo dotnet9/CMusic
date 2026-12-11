@@ -52,18 +52,19 @@ jobs:
                   raise RuntimeError(f"Rename collision: {name} -> {renamed}")
               old.rename(new)
 
-          for name in subprocess.check_output(["git", "ls-files", "-z"]).decode().split("\0"):
-              if not name:
-                  continue
-              path = root / name
-              if not path.is_file():
-                  continue
-              try:
-                  data = path.read_bytes()
-                  if b"\0" not in data and any(token in data for token in (b"CView", b"cview", b"CVIEW")):
-                      raise RuntimeError(f"Legacy identifier remains in {name}")
-              except UnicodeDecodeError:
-                  pass
+          for current, dirs, files in os.walk(root):
+              dirs[:] = [d for d in dirs if d not in excluded]
+              for filename in files:
+                  path = Path(current) / filename
+                  relative = path.relative_to(root).as_posix()
+                  if any(token in relative for token in ("CView", "cview", "CVIEW")):
+                      raise RuntimeError(f"Legacy identifier remains in path {relative}")
+                  try:
+                      data = path.read_bytes()
+                      if b"\\0" not in data and any(token in data for token in (b"CView", b"cview", b"CVIEW")):
+                          raise RuntimeError(f"Legacy identifier remains in {relative}")
+                  except UnicodeDecodeError:
+                      pass
           PY
           git add -A
           if git diff --cached --quiet; then
