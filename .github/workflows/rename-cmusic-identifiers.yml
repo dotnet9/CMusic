@@ -1,0 +1,80 @@
+name: Rename legacy product identifiers
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/rename-cmusic-identifiers.yml"
+permissions:
+  contents: write
+jobs:
+  rename:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Rename source identifiers and paths
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import os, subprocess
+
+          root = Path(".")
+          excluded = {".git", "bin", "obj", ".vs", ".idea", "node_modules"}
+          tracked = subprocess.check_output(["git", "ls-files", "-z"]).decode().split("\0")
+          tracked = [p for p in tracked if p and not any(part in excluded for part in Path(p).parts)]
+
+          for name in tracked:
+              path = root / name
+              if not path.is_file():
+                  continue
+              try:
+                  raw = path.read_bytes()
+                  if b"\0" in raw:
+                      continue
+                  source = raw.decode("utf-8")
+              except (UnicodeDecodeError, OSError):
+                  continue
+              updated = source.replace("CView", "CMusic").replace("cview", "cmusic").replace("CVIEW", "CMUSIC")
+              if updated != source:
+                  path.write_text(updated, encoding="utf-8", newline="")
+
+          for name in sorted(tracked, key=lambda value: (value.count("/"), len(value)), reverse=True):
+              old = root / name
+              renamed = name.replace("CView", "CMusic").replace("cview", "cmusic").replace("CVIEW", "CMUSIC")
+              if renamed == name or not old.exists():
+                  continue
+              new = root / renamed
+              new.parent.mkdir(parents=True, exist_ok=True)
+              if new.exists():
+                  raise RuntimeError(f"Rename collision: {name} -> {renamed}")
+              old.rename(new)
+
+          workflow = root / ".github/workflows/rename-cmusic-identifiers.yml"
+          if workflow.exists():
+              workflow.unlink()
+
+          for name in subprocess.check_output(["git", "ls-files", "-z"]).decode().split("\0"):
+              if not name:
+                  continue
+              path = root / name
+              if not path.is_file():
+                  continue
+              try:
+                  data = path.read_bytes()
+                  if b"\0" not in data and any(token in data for token in (b"CView", b"cview", b"CVIEW")):
+                      raise RuntimeError(f"Legacy identifier remains in {name}")
+              except UnicodeDecodeError:
+                  pass
+          PY
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Rename all legacy CView identifiers to CMusic"
+          git push origin HEAD:main
