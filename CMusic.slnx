@@ -1,8 +1,8 @@
 <Solution>
 
   <!-- 卡带(CMusic)单产品解决方案:只装这一个产品用得到的工程,单独打开时干净。
-       全仓库视图(含跨工程的守门工具 Checks / Snaps)在 CView.slnx。
-       工程清单由 CView.Architecture.Tests 按各 csproj 的引用闭包守着(dotnet test 的一部分):新增工程记得归进来。 -->
+       全仓库视图(含跨工程的守门工具 Checks / Snaps)在 CMusic.slnx。
+       工程清单由 CMusic.Architecture.Tests 按各 csproj 的引用闭包守着(dotnet test 的一部分):新增工程记得归进来。 -->
   <Folder Name="/Solution Items/">
     <File Path=".gitignore" />
     <File Path="Directory.Build.props" />
@@ -22,16 +22,16 @@
 
   <!-- 共享层:算法/播放/内容契约/基础设施/壳层 -->
   <Folder Name="/Shared/">
-    <Project Path="src/CView.Core/CView.Core.csproj" />
-    <Project Path="src/CView.Playback/CView.Playback.csproj" />
-    <Project Path="src/CView.Content/CView.Content.csproj" />
-    <Project Path="src/CView.Infrastructure/CView.Infrastructure.csproj" />
-    <Project Path="src/CView.Shell/CView.Shell.csproj" />
+    <Project Path="src/CMusic.Core/CMusic.Core.csproj" />
+    <Project Path="src/CMusic.Playback/CMusic.Playback.csproj" />
+    <Project Path="src/CMusic.Content/CMusic.Content.csproj" />
+    <Project Path="src/CMusic.Infrastructure/CMusic.Infrastructure.csproj" />
+    <Project Path="src/CMusic.Shell/CMusic.Shell.csproj" />
   </Folder>
 
   <!-- 功能层:卡带的模块 -->
   <Folder Name="/Modules/">
-    <Project Path="src/CView.Modules.Music/CView.Modules.Music.csproj" />
+    <Project Path="src/CMusic.Modules.Music/CMusic.Modules.Music.csproj" />
   </Folder>
 
   <!-- 产品薄壳 -->
@@ -41,14 +41,14 @@
 
   <!-- 测试:共享层的单测 + 本产品的单测 / 界面测试与测试支撑件 -->
   <Folder Name="/Tests/">
-    <Project Path="src/CView.Core.Tests/CView.Core.Tests.csproj" />
-    <Project Path="src/CView.Playback.Tests/CView.Playback.Tests.csproj" />
-    <Project Path="src/CView.Content.Tests/CView.Content.Tests.csproj" />
-    <Project Path="src/CView.Infrastructure.Tests/CView.Infrastructure.Tests.csproj" />
-    <Project Path="src/CView.Shell.Tests/CView.Shell.Tests.csproj" />
-    <Project Path="src/CView.Modules.Music.TestSupport/CView.Modules.Music.TestSupport.csproj" />
-    <Project Path="src/CView.Modules.Music.Tests/CView.Modules.Music.Tests.csproj" />
-    <Project Path="src/CView.Modules.Music.UiTests/CView.Modules.Music.UiTests.csproj" />
+    <Project Path="src/CMusic.Core.Tests/CMusic.Core.Tests.csproj" />
+    <Project Path="src/CMusic.Playback.Tests/CMusic.Playback.Tests.csproj" />
+    <Project Path="src/CMusic.Content.Tests/CMusic.Content.Tests.csproj" />
+    <Project Path="src/CMusic.Infrastructure.Tests/CMusic.Infrastructure.Tests.csproj" />
+    <Project Path="src/CMusic.Shell.Tests/CMusic.Shell.Tests.csproj" />
+    <Project Path="src/CMusic.Modules.Music.TestSupport/CMusic.Modules.Music.TestSupport.csproj" />
+    <Project Path="src/CMusic.Modules.Music.Tests/CMusic.Modules.Music.Tests.csproj" />
+    <Project Path="src/CMusic.Modules.Music.UiTests/CMusic.Modules.Music.UiTests.csproj" />
     <Project Path="src/CMusic.App.Tests/CMusic.App.Tests.csproj" />
   </Folder>
 
