@@ -4,8 +4,8 @@
        IPlaybackSession 纯 BCL;Arc 会话用 TKCode.Arc.Video 的非可视 API(IVideoPlayer),
        该包传递依赖 Avalonia 但不引入任何可视控件。 -->
   <PropertyGroup>
-    <TargetFrameworks Condition="'$(CVIEW_MOBILE)' == 'true'">net11.0;net11.0-android</TargetFrameworks>
-    <TargetFrameworks Condition="'$(CVIEW_MOBILE)' != 'true'">net11.0</TargetFrameworks>
+    <TargetFrameworks Condition="'$(CMUSIC_MOBILE)' == 'true'">net11.0;net11.0-android</TargetFrameworks>
+    <TargetFrameworks Condition="'$(CMUSIC_MOBILE)' != 'true'">net11.0</TargetFrameworks>
     <Description>播放内核:引擎抽象、ffmpeg 管道、字幕解析;不依赖 UI。</Description>
     <!-- Arc 帧抓取器逐行拷贝 CPU 帧用固定指针 -->
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
@@ -20,7 +20,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\CView.Core\CView.Core.csproj" />
+    <ProjectReference Include="..\CMusic.Core\CMusic.Core.csproj" />
   </ItemGroup>
 
 </Project>
