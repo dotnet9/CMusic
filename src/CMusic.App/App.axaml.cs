@@ -2,14 +2,14 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using Avalonia;
 using CMusic.App.Views;
-using CView.Infrastructure.Library;
-using CView.Infrastructure.Messaging;
-using CView.Infrastructure.Platform;
-using CView.Modules.Music.ViewModels.Pages;
-using CView.Modules.Music.ViewModels.Shell;
-using CView.Modules.Music.ViewModels;
-using CView.Playback.Engine;
-using CView.Shell.ViewModels;
+using CMusic.Infrastructure.Library;
+using CMusic.Infrastructure.Messaging;
+using CMusic.Infrastructure.Platform;
+using CMusic.Modules.Music.ViewModels.Pages;
+using CMusic.Modules.Music.ViewModels.Shell;
+using CMusic.Modules.Music.ViewModels;
+using CMusic.Playback.Engine;
+using CMusic.Shell.ViewModels;
 using CodeWF.Toolkit.EventBus;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -24,8 +24,8 @@ public partial class App : Avalonia.Application
 
     private static ShellProduct LoadProduct()
     {
-        // 产品根目录(%LocalAppData%\CMusic):首启把旧共享根 %LocalAppData%\CView 的自家文件迁过来。
-        var userDataDir = CView.Core.Data.AppData.EnsureProductRoot("cmusic");
+        // 产品根目录(%LocalAppData%\CMusic):首启把旧共享根 %LocalAppData%\CMusic 的自家文件迁过来。
+        var userDataDir = CMusic.Core.Data.AppData.EnsureProductRoot("cmusic");
 #if ANDROID
         // Android:product.json 以 asset(assets/brand/cmusic/product.json)随包,文件式加载前先落盘到用户目录
         var embeddedPath = Path.Combine(userDataDir, "product.json");
@@ -34,9 +34,9 @@ public partial class App : Avalonia.Application
         {
             asset.CopyTo(file);
         }
-        return CView.Shell.Product.ShellProductFileLoader.Load(embeddedPath, userDataDir, "cmusic");
+        return CMusic.Shell.Product.ShellProductFileLoader.Load(embeddedPath, userDataDir, "cmusic");
 #else
-        return CView.Shell.Product.ShellProductFileLoader.Load(
+        return CMusic.Shell.Product.ShellProductFileLoader.Load(
             Path.Combine(AppContext.BaseDirectory, "product.json"),
             userDataDir,
             "cmusic");
@@ -100,7 +100,7 @@ public partial class App : Avalonia.Application
         builder.Services.AddSingleton(new SettingsStore(settingsPath,
             Path.Combine(dataRoot, "settings.json"), App.Product.DefaultMcpPort));
         builder.Services.AddSingleton<ILibrarySessionFactory>(new LibrarySessionFactory(dataRoot,
-            CView.Core.Data.AppData.LegacyRoot()));
+            CMusic.Core.Data.AppData.LegacyRoot()));
         builder.Services.AddSingleton<Func<VideoPlayerSession>>(() => VideoPlayerSession.CreateShared());
         // 进程内事件总线:模块之间、模块与宿主之间只经这条总线通信(单例,全应用一条)。
         builder.Services.AddSingleton<IEventBus>(InProcessEventBus.Instance);

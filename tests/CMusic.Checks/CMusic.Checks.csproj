@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- 命令行工具链下的无 UI 断言检查:dotnet run 跑 tests/CMusic.Checks -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <Description>无 UI 断言自测。</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="LibVLCSharp" />
+    <PackageReference Include="SkiaSharp" />
+    <PackageReference Include="VideoLAN.LibVLC.Windows" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\CMusic.Content\CMusic.Content.csproj" />
+    <ProjectReference Include="..\..\src\CMusic.Core\CMusic.Core.csproj" />
+    <ProjectReference Include="..\..\src\CMusic.Infrastructure\CMusic.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\CMusic.Playback\CMusic.Playback.csproj" />
+    <ProjectReference Include="..\..\src\CMusic.Shell\CMusic.Shell.csproj" />
+    <ProjectReference Include="..\..\src\CMusic.Modules.Music\CMusic.Modules.Music.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 语言 JSON 拷到输出 I18n/<项目名>/,RunLocalizationChecks 直接注册扫描 -->
+    <Content Include="..\..\src\CMusic.Shell\I18n\**\*.json"
+             Link="I18n\CMusic.Shell\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\src\CMusic.Modules.Music\I18n\**\*.json"
+             Link="I18n\CMusic.Modules.Music\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

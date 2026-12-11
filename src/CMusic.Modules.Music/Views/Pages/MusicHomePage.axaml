@@ -1,0 +1,198 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:arc="https://github.com/AIDotNet/TKCode.Arc"
+             xmlns:lucide="https://github.com/AIDotNet/TKCode.Arc/lucide"
+             xmlns:codewf="https://codewf.com"
+             xmlns:rows="using:CMusic.Modules.Music.ViewModels.Rows"
+             xmlns:converters="using:CMusic.Modules.Music.Views.Converters"
+             xmlns:controls="using:CMusic.Modules.Music.Views.Controls"
+             xmlns:home="using:CMusic.Modules.Music.ViewModels.Pages"
+             x:Class="CMusic.Modules.Music.Views.Pages.MusicHomePage"
+             x:DataType="home:MusicHomeViewModel">
+
+  <UserControl.Resources>
+    <converters:RatioConverter x:Key="Ratio" />
+    <converters:ClampSizeConverter x:Key="ClampSize" />
+    <converters:ResponsiveColumnsConverter x:Key="ResponsiveColumns" />
+  </UserControl.Resources>
+
+  <!-- 音乐馆(原型 #home):Hero(文案 + 精选唱盘)/ 快速进入 / 为你精选 / 最近在听 -->
+  <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Margin="0,0,0,24">
+
+      <!-- 空库:一行提示 + 「选择音乐文件夹」(侧栏精简后壳里没有开库入口,空态是唯一指路,M170) -->
+      <StackPanel Classes="stateblock" IsVisible="{Binding IsEmpty}">
+        <TextBlock Classes="stateico" Text="♪" />
+        <TextBlock Classes="statetitle" Text="{codewf:I18n Localization.CMusic_Music.Home.Title}" />
+        <TextBlock Classes="statehint" Text="{codewf:I18n Localization.CMusic_Music.Home.EmptyHint}" TextWrapping="Wrap" />
+        <arc:Button Classes="secondarybtn" Margin="0,14,0,0" HorizontalAlignment="Center"
+                    Command="{Binding ChooseFolderCommand}"
+                    ToolTip.Tip="{codewf:I18n Localization.CMusic_Music.Home.ChooseFolderTip}">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <lucide:LucideIcon Kind="FolderOpen" Size="15" VerticalAlignment="Center" />
+            <TextBlock Text="{codewf:I18n Localization.CMusic_Music.Home.ChooseFolder}" VerticalAlignment="Center" />
+          </StackPanel>
+        </arc:Button>
+      </StackPanel>
+
+      <Grid IsVisible="{Binding !IsEmpty}" x:Name="HeroGrid" ColumnDefinitions="1.2*,0.8*" ColumnSpacing="30" Margin="0,0,0,30">
+        <StackPanel x:Name="HeroCopy" VerticalAlignment="Center" Margin="0,28,0,24">
+          <!-- 大标题(原型 .hero h1 refinement):clamp(36px, 3.8vw, 52px) 随窗口宽流式取值;行高 1.12 跟着字号走 -->
+          <TextBlock x:Name="HeroTitle" MaxWidth="580" Margin="0,12,0,14" TextWrapping="Wrap"
+                     FontSize="{Binding $parent[Window].Bounds.Width, Converter={StaticResource ClampSize}, ConverterParameter='36,0.038,52'}"
+                     LineHeight="{Binding #HeroTitle.FontSize, Converter={StaticResource Ratio}, ConverterParameter=1.12}"
+                     FontWeight="Bold" LetterSpacing="-1.6"
+                     Foreground="{arc:ArcDesignTokenResource Foreground}">
+            <Run Text="{codewf:I18n Localization.CMusic_Music.Home.HeroTitle}" /><LineBreak />
+            <Run Text="{codewf:I18n Localization.CMusic_Music.Home.HeroTitleAccent}" Foreground="{DynamicResource CMusicModeResource}" />
+          </TextBlock>
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <arc:Button Classes="primarybtn" Command="{Binding ShuffleAllCommand}">
+              <!-- 原型就是「▶ 随机播放」字形 + 文字,不再另画图标 -->
+              <TextBlock Text="{codewf:I18n Localization.CMusic_Music.Home.ShuffleAll}" VerticalAlignment="Center" />
+            </arc:Button>
+            <arc:Button Classes="secondarybtn" Command="{Binding SearchMusicCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <lucide:LucideIcon Kind="Search" Size="14" VerticalAlignment="Center" />
+                <TextBlock Text="{codewf:I18n Localization.CMusic_Music.Home.SearchMusic}" VerticalAlignment="Center" />
+              </StackPanel>
+            </arc:Button>
+          </StackPanel>
+        </StackPanel>
+
+        <!-- 精选唱盘(.feature-art refinement):230 最小高、22 圆角;渐变底随主题(深色 130° 暗珊瑚 / 浅色明亮珊瑚,
+             画刷 CMusicFeatureArt)+ 两圈描边 + 真唱盘纹路(-18° 歪头,原型 .disc)+ 角标;投影走主题分档样式 -->
+        <Border Grid.Column="1" x:Name="FeatureArt" Classes="featureart" MinHeight="230" CornerRadius="22"
+                ClipToBounds="True" Background="{DynamicResource CMusicFeatureArt}">
+          <Panel>
+            <Border Width="250" Height="250" CornerRadius="250" BorderThickness="1" BorderBrush="#35FFFFFF"
+                    HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False" />
+            <Border Width="190" Height="190" CornerRadius="190" BorderThickness="1" BorderBrush="#35FFFFFF"
+                    HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False" />
+            <!-- 唱盘(.disc):180 定宽 rotate(-18°),纹路从圆心铺到边;封面 82(含 5px 圈边)居中 -->
+            <Border Width="180" Height="180" CornerRadius="180" Background="{x:Static controls:VinylGrooveBrush.Feature}"
+                    BoxShadow="0 18 40 0 #88000000" HorizontalAlignment="Center" VerticalAlignment="Center"
+                    RenderTransform="rotate(-18deg)">
+              <Border Width="82" Height="82" CornerRadius="82" BorderThickness="5" BorderBrush="#FF171A19" ClipToBounds="True"
+                      Background="{DynamicResource CMusicCoverFallback}"
+                      HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Panel>
+                  <!-- 本地专辑没有封面或图片解码失败时,保留与专辑卡一致的主题化符号兜底。 -->
+                  <TextBlock Text="♫" FontSize="28" HorizontalAlignment="Center" VerticalAlignment="Center"
+                             Foreground="{DynamicResource CMusicCoverFallbackGlyph}" />
+                  <Image Source="{Binding FeatureAlbum.CoverPath}" Stretch="UniformToFill" />
+                </Panel>
+              </Border>
+            </Border>
+            <TextBlock Text="EDITOR'S PICK · 01" FontSize="10" LetterSpacing="1.6" Foreground="#FFF6E9EE"
+                       HorizontalAlignment="Left" VerticalAlignment="Top" Margin="20,18" />
+            <StackPanel HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,20,18"
+                        TextBlock.TextAlignment="Right">
+              <TextBlock Text="{Binding FeatureAlbum.Album}" FontSize="15" FontWeight="Bold" Foreground="#FFF2F3F5" />
+              <TextBlock Text="{codewf:I18n Localization.CMusic_Music.Home.PickCaption}" FontSize="11" Foreground="#FFE3CCD3" />
+            </StackPanel>
+          </Panel>
+        </Border>
+      </Grid>
+
+      <!-- 快速进入(原型 .section-head 单链接:探索更多居左,列 0;查看全部那样的右对齐是「标题 + 链接」行专用) -->
+      <Grid Classes="sectionhead" ColumnDefinitions="*,Auto">
+        <arc:Button Classes="linkbtn" Content="{codewf:I18n Localization.CMusic_Music.Home.ExploreMore}"
+                    Command="{Binding NavigateCommand}" CommandParameter="search" />
+      </Grid>
+      <ItemsControl ItemsSource="{Binding QuickLinks}" ItemTemplate="{DynamicResource QuickCardTemplate}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <UniformGrid Columns="{Binding $parent[Window].Bounds.Width, Converter={StaticResource ResponsiveColumns}, ConverterParameter='4,2,2|1050,700'}" />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+      </ItemsControl>
+
+      <!-- 为你精选 -->
+      <Grid Classes="sectionhead" ColumnDefinitions="*,Auto">
+        <TextBlock Classes="sectiontitle" Text="{codewf:I18n Localization.CMusic_Music.Home.ForYou}" />
+        <arc:Button Grid.Column="1" Classes="linkbtn" Content="{codewf:I18n Localization.CMusic_Music.Home.ViewAll}"
+                    Command="{Binding NavigateCommand}" CommandParameter="albums" />
+      </Grid>
+      <ItemsControl ItemsSource="{Binding Albums}" ItemTemplate="{DynamicResource AlbumCardTemplate}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <UniformGrid Columns="{Binding $parent[Window].Bounds.Width, Converter={StaticResource ResponsiveColumns}, ConverterParameter='5,3,2|1050,700'}" />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+      </ItemsControl>
+
+      <!-- 在线推荐(用户拍板:本地精选不足时,从所选曲库源拉推荐补足;失败回落空态提示行) -->
+      <Grid Classes="sectionhead" IsVisible="{Binding ShowRecSection}" ColumnDefinitions="*,Auto">
+        <TextBlock Classes="sectiontitle" Text="{codewf:I18n Localization.CMusic_Music.Home.OnlineRecs}" />
+      </Grid>
+      <StackPanel IsVisible="{Binding FetchingRecs}" Spacing="12" Margin="0,4,0,10">
+        <Border Classes="skeletonbar" Height="14" CornerRadius="7" Width="220" HorizontalAlignment="Left"
+                Background="{DynamicResource CMusicChipFill}" />
+        <!-- 骨架卡与真实推荐卡使用同一断点(5/3/2 列),封面始终按单元格宽度保持正方形。 -->
+        <UniformGrid x:Name="OnlineRecsSkeletonGrid"
+                     Columns="{Binding $parent[Window].Bounds.Width, Converter={StaticResource ResponsiveColumns}, ConverterParameter='5,3,2|1050,700'}">
+          <Border x:Name="OnlineRecSkeleton1" Height="{Binding #OnlineRecSkeleton1.Bounds.Width}"
+                  CornerRadius="11" Margin="0,0,13,13" Background="{DynamicResource CMusicChipFill}" />
+          <Border x:Name="OnlineRecSkeleton2" Height="{Binding #OnlineRecSkeleton2.Bounds.Width}"
+                  CornerRadius="11" Margin="0,0,13,13" Background="{DynamicResource CMusicChipFill}" />
+          <Border x:Name="OnlineRecSkeleton3" Height="{Binding #OnlineRecSkeleton3.Bounds.Width}"
+                  CornerRadius="11" Margin="0,0,13,13" Background="{DynamicResource CMusicChipFill}" />
+          <Border x:Name="OnlineRecSkeleton4" Height="{Binding #OnlineRecSkeleton4.Bounds.Width}"
+                  CornerRadius="11" Margin="0,0,13,13" Background="{DynamicResource CMusicChipFill}" />
+          <Border x:Name="OnlineRecSkeleton5" Height="{Binding #OnlineRecSkeleton5.Bounds.Width}"
+                  CornerRadius="11" Margin="0,0,13,13" Background="{DynamicResource CMusicChipFill}" />
+        </UniformGrid>
+      </StackPanel>
+      <TextBlock Classes="muted" FontSize="11" Margin="0,6,0,10"
+                 Text="{codewf:I18n Localization.CMusic_Music.Home.RecsEmptyHint}"
+                 IsVisible="{Binding ShowRecsEmpty}" />
+      <ItemsControl ItemsSource="{Binding OnlineRecs}" IsVisible="{Binding OnlineRecs.Count}">
+        <ItemsControl.DataTemplates>
+          <!-- 在线推荐卡(复用专辑卡形态:封面懒加载 + 歌名/歌手;点卡整列在线歌入队、该卡起播) -->
+          <DataTemplate x:DataType="rows:SearchResultRowViewModel">
+            <Button Classes="card" Margin="0,0,13,13" Command="{Binding PlayCommand}"
+                    ToolTip.Tip="{Binding Artist}">
+              <StackPanel Spacing="0">
+                <Border x:Name="Cover" Height="{Binding #Cover.Bounds.Width}" CornerRadius="14" ClipToBounds="True">
+                  <!-- 回落底与字形同专辑卡的主题回落(封面缺失 / 加载失败时可见) -->
+                  <Panel Background="{DynamicResource CMusicCoverFallback}">
+                    <Image Source="{Binding CoverImage}" Stretch="UniformToFill"
+                           IsVisible="{Binding CoverImage, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    <Image Source="{Binding CoverPath}" Stretch="UniformToFill"
+                           IsVisible="{Binding CoverPath, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    <TextBlock Text="♫" FontSize="42" HorizontalAlignment="Center" VerticalAlignment="Center"
+                               Foreground="{DynamicResource CMusicCoverFallbackGlyph}" />
+                    <arc:Button Classes="cardplay" Command="{Binding PlayCommand}"
+                                ToolTip.Tip="{codewf:I18n Localization.CMusic_Music.Player.PlayNow}">
+                      <lucide:LucideIcon Kind="Play" Size="13" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </arc:Button>
+                  </Panel>
+                </Border>
+                <TextBlock Text="{Binding Title}" FontSize="13" FontWeight="Bold" Margin="0,11,0,0"
+                           TextTrimming="CharacterEllipsis" Foreground="{arc:ArcDesignTokenResource Foreground}" />
+                <TextBlock Text="{Binding Artist}" FontSize="11" TextTrimming="CharacterEllipsis"
+                           Foreground="{arc:ArcDesignTokenResource TextSecondary}" />
+              </StackPanel>
+            </Button>
+          </DataTemplate>
+        </ItemsControl.DataTemplates>
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <UniformGrid Columns="{Binding $parent[Window].Bounds.Width, Converter={StaticResource ResponsiveColumns}, ConverterParameter='5,3,2|1050,700'}" />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+      </ItemsControl>
+
+      <!-- 最近在听 -->
+      <Grid Classes="sectionhead" ColumnDefinitions="*,Auto">
+        <TextBlock Classes="sectiontitle" Text="{codewf:I18n Localization.CMusic_Music.Home.RecentPlaying}" />
+        <arc:Button Grid.Column="1" Classes="linkbtn" Content="{codewf:I18n Localization.CMusic_Music.Home.FullTracks}"
+                    Command="{Binding NavigateCommand}" CommandParameter="recent" />
+      </Grid>
+      <Border Classes="tracklist">
+        <ItemsControl ItemsSource="{Binding Recent.Rows}" ItemTemplate="{DynamicResource TrackRowTemplate}" />
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

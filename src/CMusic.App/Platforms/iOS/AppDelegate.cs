@@ -9,5 +9,5 @@ namespace CMusic.App.Platforms.iOS;
 public partial class AppDelegate : AvaloniaAppDelegate<App>
 {
     protected override AppBuilder CustomizeAppBuilder(AppBuilder builder) =>
-        global::CView.Shell.ShellProgram.ConfigureApp(builder).LogToTrace();
+        global::CMusic.Shell.ShellProgram.ConfigureApp(builder).LogToTrace();
 }

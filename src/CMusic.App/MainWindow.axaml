@@ -3,8 +3,8 @@
           xmlns:arc="https://github.com/AIDotNet/TKCode.Arc"
           xmlns:lucide="https://github.com/AIDotNet/TKCode.Arc/lucide"
           xmlns:codewf="https://codewf.com"
-          xmlns:vm="using:CView.Modules.Music.ViewModels.Shell"
-          xmlns:mviews="using:CView.Modules.Music.Views.Shell"
+          xmlns:vm="using:CMusic.Modules.Music.ViewModels.Shell"
+          xmlns:mviews="using:CMusic.Modules.Music.Views.Shell"
           xmlns:views="using:CMusic.App.Views"
           x:Class="CMusic.App.MainWindow"
           x:DataType="vm:MusicAppViewModel"
@@ -47,7 +47,7 @@
       <Setter Property="Height" Value="32" />
       <Setter Property="Background" Value="Transparent" />
       <Setter Property="CornerRadius" Value="8" />
-      <Setter Property="Foreground" Value="{DynamicResource CViewNavText}" />
+      <Setter Property="Foreground" Value="{DynamicResource CMusicNavText}" />
       <Setter Property="Cursor" Value="Hand" />
       <Setter Property="Template">
         <ControlTemplate>
@@ -67,7 +67,7 @@
       <Setter Property="Theme" Value="{StaticResource TitleTool}" />
     </Style>
     <Style Selector="Button.titletool:pointerover /template/ Border#ToolRoot">
-      <Setter Property="Background" Value="{DynamicResource CViewRowHover}" />
+      <Setter Property="Background" Value="{DynamicResource CMusicRowHover}" />
     </Style>
     <Style Selector="Button.titletool:pointerover">
       <Setter Property="Foreground" Value="{arc:ArcDesignTokenResource Foreground}" />

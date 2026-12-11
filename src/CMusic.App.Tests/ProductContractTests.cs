@@ -1,6 +1,6 @@
 using System.Text.Json;
 using System.Text.RegularExpressions;
-using CView.Shell.Product;
+using CMusic.Shell.Product;
 
 using Xunit;
 
@@ -74,13 +74,13 @@ public sealed class ProductContractTests
         var root = FindRepoRoot();
         var titleBar = File.ReadAllText(Path.Combine(root, "src", "CMusic.App", "MainWindow.axaml"));
         var sidebarView = File.ReadAllText(Path.Combine(
-            root, "src", "CView.Modules.Music", "Views", "Shell", "MusicSidebarView.axaml"));
+            root, "src", "CMusic.Modules.Music", "Views", "Shell", "MusicSidebarView.axaml"));
 
         // 原型定稿:标题栏齿轮已移除,设置入口固定在侧栏底部(⚙ 设置行,Shell Nav.Settings 文案)。
         Assert.Equal(0, titleBar.Split("Classes=\"titletool\"").Length - 1);
         Assert.DoesNotContain("Kind=\"Settings\"", titleBar);
         Assert.Contains("Tag=\"action:shell:settings\"", sidebarView);
-        Assert.Contains("CView_Shell.Nav.Settings", sidebarView);
+        Assert.Contains("CMusic_Shell.Nav.Settings", sidebarView);
         Assert.DoesNotContain("Kind=\"Moon\"", titleBar);
         Assert.DoesNotContain("Kind=\"Sun\"", titleBar);
         Assert.DoesNotContain("Appearance.ToggleCommand", titleBar);
@@ -113,7 +113,7 @@ public sealed class ProductContractTests
     internal static string FindRepoRoot()
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "CView.slnx")))
+        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "CMusic.slnx")))
         {
             dir = dir.Parent!;
         }

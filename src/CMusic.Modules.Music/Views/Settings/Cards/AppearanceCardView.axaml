@@ -1,0 +1,67 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:arc="https://github.com/AIDotNet/TKCode.Arc"
+             xmlns:codewf="https://codewf.com"
+             xmlns:controls="using:CMusic.Modules.Music.Views.Settings.Controls"
+             xmlns:vm="using:CMusic.Modules.Music.ViewModels.Settings.Cards"
+             x:Class="CMusic.Modules.Music.Views.Settings.Cards.AppearanceCardView"
+             x:DataType="vm:AppearanceCard">
+
+  <!-- 设置页「外观」卡(原型定稿):主题 / 语言两行,各行两个单选即点即效 -->
+  <!-- 单选键面(原型 .row-opt):文字 + 左侧小圆点,选中染品牌色 -->
+  <UserControl.Styles>
+    <Style Selector="RadioButton.rowopt">
+      <Setter Property="Foreground" Value="{DynamicResource CMusicNavText}" />
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <StackPanel Orientation="Horizontal" Spacing="5">
+            <Ellipse Name="Dot" Width="10" Height="10" VerticalAlignment="Center"
+                     Fill="Transparent" Stroke="{TemplateBinding Foreground}" StrokeThickness="1.2" />
+            <ContentPresenter Content="{TemplateBinding Content}" VerticalAlignment="Center" />
+          </StackPanel>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="RadioButton.rowopt:checked">
+      <Setter Property="Foreground" Value="{arc:ArcDesignTokenResource Accent}" />
+    </Style>
+    <Style Selector="RadioButton.rowopt:checked /template/ Ellipse#Dot">
+      <Setter Property="Fill" Value="{arc:ArcDesignTokenResource Accent}" />
+    </Style>
+  </UserControl.Styles>
+
+  <controls:SettingsCard Title="{codewf:I18n Localization.CMusic_Music.Settings.AppearanceSection}">
+    <StackPanel>
+      <controls:SettingRow Title="{codewf:I18n Localization.CMusic_Music.Settings.Theme}" ShowTopLine="False">
+        <controls:SettingRow.Action>
+          <StackPanel Orientation="Horizontal" Spacing="14">
+            <RadioButton Classes="rowopt" GroupName="themeOpt"
+                         Content="{codewf:I18n Localization.CMusic_Music.Settings.ThemeDark}"
+                         Command="{Binding SetThemeCommand}" CommandParameter="dark"
+                         IsChecked="{Binding IsDarkTheme, Mode=OneWay}" />
+            <RadioButton Classes="rowopt" GroupName="themeOpt"
+                         Content="{codewf:I18n Localization.CMusic_Music.Settings.ThemeLight}"
+                         Command="{Binding SetThemeCommand}" CommandParameter="light"
+                         IsChecked="{Binding IsLightTheme, Mode=OneWay}" />
+          </StackPanel>
+        </controls:SettingRow.Action>
+      </controls:SettingRow>
+      <controls:SettingRow Title="{codewf:I18n Localization.CMusic_Music.Settings.Language}">
+        <controls:SettingRow.Action>
+          <StackPanel Orientation="Horizontal" Spacing="14">
+            <RadioButton Classes="rowopt" GroupName="langOpt"
+                         Content="{codewf:I18n Localization.CMusic_Shell.Settings.LangZh}"
+                         Command="{Binding SetLanguageCommand}" CommandParameter="zh-CN"
+                         IsChecked="{Binding IsChinese, Mode=OneWay}" />
+            <RadioButton Classes="rowopt" GroupName="langOpt"
+                         Content="{codewf:I18n Localization.CMusic_Shell.Settings.LangEn}"
+                         Command="{Binding SetLanguageCommand}" CommandParameter="en-US"
+                         IsChecked="{Binding IsEnglish, Mode=OneWay}" />
+          </StackPanel>
+        </controls:SettingRow.Action>
+      </controls:SettingRow>
+    </StackPanel>
+  </controls:SettingsCard>
+</UserControl>

@@ -1,18 +1,18 @@
 <UserControl xmlns="https://github.com/avaloniaui"
                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-               xmlns:vm="using:CView.Modules.Music.ViewModels.Shell"
+               xmlns:vm="using:CMusic.Modules.Music.ViewModels.Shell"
                xmlns:arc="https://github.com/AIDotNet/TKCode.Arc"
-               xmlns:shell="using:CView.Shell.Views"
-               xmlns:nav="using:CView.Modules.Music.Views.Shell"
+               xmlns:shell="using:CMusic.Shell.Views"
+               xmlns:nav="using:CMusic.Modules.Music.Views.Shell"
                xmlns:lucide="https://github.com/AIDotNet/TKCode.Arc/lucide"
                xmlns:views="using:CMusic.App.Views"
-               xmlns:module="using:CView.Modules.Music.Views"
-               xmlns:mctrl="using:CView.Modules.Music.Views.Controls"
-               xmlns:player="using:CView.Modules.Music.Views.Player"
-               xmlns:settings="using:CView.Modules.Music.Views.Settings"
-               xmlns:tabvm="using:CView.Modules.Music.ViewModels.Shell.TabBar"
-               xmlns:converters="using:CView.Modules.Music.Views.Converters"
-               xmlns:ai="using:CView.Modules.Music.Views.Ai"
+               xmlns:module="using:CMusic.Modules.Music.Views"
+               xmlns:mctrl="using:CMusic.Modules.Music.Views.Controls"
+               xmlns:player="using:CMusic.Modules.Music.Views.Player"
+               xmlns:settings="using:CMusic.Modules.Music.Views.Settings"
+               xmlns:tabvm="using:CMusic.Modules.Music.ViewModels.Shell.TabBar"
+               xmlns:converters="using:CMusic.Modules.Music.Views.Converters"
+               xmlns:ai="using:CMusic.Modules.Music.Views.Ai"
                xmlns:codewf="https://codewf.com"
                x:Class="CMusic.App.Views.ProductShellView"
                x:DataType="vm:MusicAppViewModel">
@@ -28,8 +28,8 @@
 
   <Panel>
     <!-- 环境光晕(原型 body 的径向渐变;深浅两套画刷随主题切换):右上品牌色一抹 + 左下补充 -->
-    <Border IsHitTestVisible="False" Background="{DynamicResource CViewAmbientTopRight}" />
-    <Border IsHitTestVisible="False" Background="{DynamicResource CViewAmbientBottomLeft}" />
+    <Border IsHitTestVisible="False" Background="{DynamicResource CMusicAmbientTopRight}" />
+    <Border IsHitTestVisible="False" Background="{DynamicResource CMusicAmbientBottomLeft}" />
     <Grid RowDefinitions="*,Auto">
 
       <Grid Grid.Row="0" ColumnDefinitions="Auto,*" RowDefinitions="*,Auto">
@@ -84,8 +84,8 @@
       <!-- 底部五 Tab(原型 .mobile-tabs:窄档才有;整窗宽、50 高、播放条底色 + 顶部一条线;每格一枚:15 号图标 + 11 号字,
            当前页那枚取品牌色,其余弱色;在播放条下面一行,不挡播放条) -->
       <Border Grid.Row="1" Classes="mobiletabs" Height="50"
-              BorderThickness="0,1,0,0" Background="{DynamicResource CViewPlayerBarFill}"
-              BorderBrush="{DynamicResource CViewPlayerBarLine}" IsVisible="{Binding Layout.IsNarrow}">
+              BorderThickness="0,1,0,0" Background="{DynamicResource CMusicPlayerBarFill}"
+              BorderBrush="{DynamicResource CMusicPlayerBarLine}" IsVisible="{Binding Layout.IsNarrow}">
         <ItemsControl ItemsSource="{Binding TabBar.Tabs}">
           <ItemsControl.ItemsPanel>
             <ItemsPanelTemplate>
@@ -115,8 +115,8 @@
                 Width="{Binding Layout.DockWidth}" Height="{Binding Layout.DockHeight}"
                 Margin="{Binding Layout.DockBottom, Converter={StaticResource BottomMargin}}"
                 CornerRadius="18" BorderThickness="1" ClipToBounds="True"
-                Background="{DynamicResource CViewOverlayFill}"
-                BorderBrush="{DynamicResource CViewOverlayStroke}"
+                Background="{DynamicResource CMusicOverlayFill}"
+                BorderBrush="{DynamicResource CMusicOverlayStroke}"
                 BoxShadow="0 24 80 0 #99000000"
                 IsVisible="{Binding IsAiDockOpen}">
           <!-- 收起命令取壳的(浮窗自己的 DataContext 是助手) -->
@@ -153,25 +153,25 @@
       <Setter Property="CornerRadius" Value="0" />
     </Style>
     <Style Selector="arc|Button.mtab lucide|LucideIcon">
-      <Setter Property="Foreground" Value="{DynamicResource CViewMutedText}" />
+      <Setter Property="Foreground" Value="{DynamicResource CMusicMutedText}" />
     </Style>
     <Style Selector="arc|Button.mtab TextBlock">
-      <Setter Property="Foreground" Value="{DynamicResource CViewMutedText}" />
+      <Setter Property="Foreground" Value="{DynamicResource CMusicMutedText}" />
     </Style>
     <Style Selector="arc|Button.mtab.mtabcur lucide|LucideIcon">
-      <Setter Property="Foreground" Value="{DynamicResource CViewModeResource}" />
+      <Setter Property="Foreground" Value="{DynamicResource CMusicModeResource}" />
     </Style>
     <Style Selector="arc|Button.mtab.mtabcur TextBlock">
-      <Setter Property="Foreground" Value="{DynamicResource CViewModeResource}" />
+      <Setter Property="Foreground" Value="{DynamicResource CMusicModeResource}" />
     </Style>
-    <!-- toast(原型 .toast:深色粉底深字、浅色反过来,色值在调色板 CViewToastFill / CViewToastText) -->
+    <!-- toast(原型 .toast:深色粉底深字、浅色反过来,色值在调色板 CMusicToastFill / CMusicToastText) -->
     <Style Selector="Border.toast">
-      <Setter Property="Background" Value="{DynamicResource CViewToastFill}" />
+      <Setter Property="Background" Value="{DynamicResource CMusicToastFill}" />
       <Setter Property="CornerRadius" Value="10" />
       <Setter Property="Padding" Value="16,10" />
     </Style>
     <Style Selector="TextBlock.toasttext">
-      <Setter Property="Foreground" Value="{DynamicResource CViewToastText}" />
+      <Setter Property="Foreground" Value="{DynamicResource CMusicToastText}" />
       <Setter Property="FontSize" Value="12" />
       <Setter Property="FontWeight" Value="Bold" />
     </Style>

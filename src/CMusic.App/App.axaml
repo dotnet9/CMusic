@@ -10,7 +10,7 @@
   <Application.Resources>
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
-        <ResourceInclude Source="Themes/CViewPalette.axaml" />
+        <ResourceInclude Source="Themes/CMusicPalette.axaml" />
       </ResourceDictionary.MergedDictionaries>
 
       <!-- 滑块模板:Border 即滑块本体(浮出态样式见 Application.Styles 的 scrollthumb 类;
@@ -81,10 +81,10 @@
     </Style>
 
     <!-- 滚动条浮出态(原型 .sb-show):FloatingScrollbars 在滚动 / 悬停时给容器打 sb-show 类;
-         滑块色静止 = CViewPlayerBarLine(原型 player-line),容器内悬停 = CViewBarTrack 加深一档。 -->
+         滑块色静止 = CMusicPlayerBarLine(原型 player-line),容器内悬停 = CMusicBarTrack 加深一档。 -->
     <Style Selector="Border.scrollthumb">
       <Setter Property="Opacity" Value="0" />
-      <Setter Property="Background" Value="{DynamicResource CViewPlayerBarLine}" />
+      <Setter Property="Background" Value="{DynamicResource CMusicPlayerBarLine}" />
       <Setter Property="Transitions">
         <Transitions>
           <DoubleTransition Property="Opacity" Duration="0:0:0.2" />
@@ -101,7 +101,7 @@
       <Setter Property="Opacity" Value="1" />
     </Style>
     <Style Selector="ScrollViewer.sb-show ScrollBar:pointerover Border.scrollthumb">
-      <Setter Property="Background" Value="{DynamicResource CViewBarTrack}" />
+      <Setter Property="Background" Value="{DynamicResource CMusicBarTrack}" />
     </Style>
     <Style Selector="ScrollBar:pointerover Border.scrollthumb">
       <Setter Property="Opacity" Value="1" />

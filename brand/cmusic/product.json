@@ -18,7 +18,7 @@
   "defaultAppearance": "dark",
   "defaultAiApproval": "highrisk",
   "defaultMcpPort": 17920,
-  "recommendedModelId": "cview-qwen2.5:1.5b",
+  "recommendedModelId": "cmusic-qwen2.5:1.5b",
   "wizardLabels": [],
   "welcomeCases": [
     {

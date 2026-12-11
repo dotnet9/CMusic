@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 using CMusic.App.Themes;
-using CView.Shell.Product;
+using CMusic.Shell.Product;
 using Xunit;
 
 namespace CMusic.App.Tests;
@@ -83,6 +83,6 @@ public sealed class PrototypeThemeContractTests
 
     private static readonly StringComparer IgnoreCase = StringComparer.OrdinalIgnoreCase;
 
-    private static CView.Shell.ViewModels.ShellProduct Product() => ShellProductFileLoader.FromJson(
+    private static CMusic.Shell.ViewModels.ShellProduct Product() => ShellProductFileLoader.FromJson(
         File.ReadAllText(Path.Combine(ProductContractTests.FindRepoRoot(), "brand", "cmusic", "product.json")));
 }

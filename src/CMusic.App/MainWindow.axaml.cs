@@ -1,7 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.VisualTree;
-using CView.Modules.Music.ViewModels.Shell;
+using CMusic.Modules.Music.ViewModels.Shell;
 using TKCode.Arc;
 
 namespace CMusic.App;

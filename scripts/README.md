@@ -1,6 +1,6 @@
-# CView release scripts
+# CMusic release scripts
 
-本目录存放 CView / CMusic 的发布、安装包与压缩包制作脚本。发布脚本按产品命名，平台打包脚本按 RID / 平台拆分；不要把 Vex 的产品名、项目路径或专属安装行为直接复制过来。
+本目录存放 CMusic / CMusic 的发布、安装包与压缩包制作脚本。发布脚本按产品命名，平台打包脚本按 RID / 平台拆分；不要把 Vex 的产品名、项目路径或专属安装行为直接复制过来。
 
 ## CMusic · Windows x64
 
@@ -36,4 +36,4 @@
 | macOS | `.dmg` | `.zip` |
 | Linux | `.deb` / `.rpm` / AppImage（按发行策略确定） | `.tar.gz` |
 
-Vex 的 `scripts` 中还包含 Markdown 编辑器专属 UI 验证、上下文菜单、文档压力测试、资源同步等工具。这些不属于 CView 的产品发布链路，不应机械复制；CView 自身已有的 `build.ps1` 与 `tools/` 工具继续保留各自职责。
+Vex 的 `scripts` 中还包含 Markdown 编辑器专属 UI 验证、上下文菜单、文档压力测试、资源同步等工具。这些不属于 CMusic 的产品发布链路，不应机械复制；CMusic 自身已有的 `build.ps1` 与 `tools/` 工具继续保留各自职责。

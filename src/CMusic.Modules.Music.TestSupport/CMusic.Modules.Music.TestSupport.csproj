@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <Description>音乐模块测试夹具(单测与界面自动化共用):临时库 + 假播放会话 + 组合根建的完整对象图 + 本地假音源。</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\CMusic.Modules.Music\CMusic.Modules.Music.csproj" />
+  </ItemGroup>
+
+</Project>

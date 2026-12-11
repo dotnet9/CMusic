@@ -1,14 +1,14 @@
 using System.IO;
 using Avalonia;
 using Avalonia.Controls;
-using CView.Infrastructure.Messaging;
-using CView.Modules.Music.ViewModels.Events;
-using CView.Modules.Music.ViewModels.Player;
-using CView.Modules.Music.ViewModels.Shell;
-using CView.Modules.Music.Views.Player;
-using CView.Shell.ViewModels;
-using CView.Shell.Views;
-using Tr = CView.Shell.Localization.Tr;
+using CMusic.Infrastructure.Messaging;
+using CMusic.Modules.Music.ViewModels.Events;
+using CMusic.Modules.Music.ViewModels.Player;
+using CMusic.Modules.Music.ViewModels.Shell;
+using CMusic.Modules.Music.Views.Player;
+using CMusic.Shell.ViewModels;
+using CMusic.Shell.Views;
+using Tr = CMusic.Shell.Localization.Tr;
 
 namespace CMusic.App.Views;
 
@@ -60,7 +60,7 @@ public partial class ProductShellView : UserControl
                 System.Diagnostics.Trace.WriteLine($"[CMusic] 恢复上次库失败:{ex}");
                 try
                 {
-                    File.WriteAllText(Path.Combine(Path.GetTempPath(), "cview-restore-error.log"), ex.ToString());
+                    File.WriteAllText(Path.Combine(Path.GetTempPath(), "cmusic-restore-error.log"), ex.ToString());
                 }
                 catch
                 {
@@ -94,9 +94,9 @@ public partial class ProductShellView : UserControl
                 // 高危操作先确认再删,确认窗由壳层提供(测试态不注入即直接删)。
                 if (viewModel.MusicModule?.SourceList is { } sources)
                 {
-                    sources.ConfirmRemove = async name => await CView.Shell.Views.ConfirmWindow.ShowAsync(
-                        Tr.R(CView.Modules.Music.Localization.Language.Radio.RemoveSourceTitle),
-                        Tr.F(CView.Modules.Music.Localization.Language.Radio.RemoveSourceConfirmFormat, name),
+                    sources.ConfirmRemove = async name => await CMusic.Shell.Views.ConfirmWindow.ShowAsync(
+                        Tr.R(CMusic.Modules.Music.Localization.Language.Radio.RemoveSourceTitle),
+                        Tr.F(CMusic.Modules.Music.Localization.Language.Radio.RemoveSourceConfirmFormat, name),
                         this);
                 }
                 // 桌面歌词:随播放中心的开关挂/摘悬浮窗(换库重建模块后重新挂钩)。
@@ -148,7 +148,7 @@ public partial class ProductShellView : UserControl
     /// <summary>桌面歌词开关 ↔ 悬浮窗单例;移动端无独立窗口模型,不挂(布局专项处理)。</summary>
     private void HookDeskLyrics(MusicAppViewModel viewModel)
     {
-        if (viewModel.NowPlaying is not { } nowPlaying || CView.Shell.Views.AppDialogs.IsMobile)
+        if (viewModel.NowPlaying is not { } nowPlaying || CMusic.Shell.Views.AppDialogs.IsMobile)
         {
             return;
         }

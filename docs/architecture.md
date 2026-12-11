@@ -7,16 +7,16 @@
 
 ```
 产品薄壳   CMusic.App                                 (product.json + 入口类,零业务逻辑)
-功能层     CView.Modules.Music                        (音乐领域功能)
-共享UI层   CView.Shell                                 (壳架/AI助手/本地模型/MCP/播放器窗口/i18n引导)
-平台服务   CView.Infrastructure                        (AI工具目录/各库Database/扫描/备份/硬件探测;含全部产品的领域服务,运行时按产品过滤)
-解析层     CView.Content                               (M3U/CMS/网页目录/字幕等外部格式解析)
-媒体内核   CView.Playback                              (libvlc/ffmpeg 封装,唯一允许碰内核的层)
-领域层     CView.Core                                  (成像/匹配/媒体记录,纯计算零依赖)
-测试       CView.Architecture.Tests / CView.Checks / CView.Snaps   (集成点,允许引用一切;Architecture.Tests 是标准 xunit,只读仓库文件)
+功能层     CMusic.Modules.Music                        (音乐领域功能)
+共享UI层   CMusic.Shell                                 (壳架/AI助手/本地模型/MCP/播放器窗口/i18n引导)
+平台服务   CMusic.Infrastructure                        (AI工具目录/各库Database/扫描/备份/硬件探测;含全部产品的领域服务,运行时按产品过滤)
+解析层     CMusic.Content                               (M3U/CMS/网页目录/字幕等外部格式解析)
+媒体内核   CMusic.Playback                              (libvlc/ffmpeg 封装,唯一允许碰内核的层)
+领域层     CMusic.Core                                  (成像/匹配/媒体记录,纯计算零依赖)
+测试       CMusic.Architecture.Tests / CMusic.Checks / CMusic.Snaps   (集成点,允许引用一切;Architecture.Tests 是标准 xunit,只读仓库文件)
 ```
 
-依赖只准向下,**矩阵以 `tests/CView.Architecture.Tests/Dependencies/DependencyMatrixTests.cs` 为唯一事实源**(标准 xunit 用例,`dotnet test` 的一部分,越界即红):
+依赖只准向下,**矩阵以 `tests/CMusic.Architecture.Tests/Dependencies/DependencyMatrixTests.cs` 为唯一事实源**(标准 xunit 用例,`dotnet test` 的一部分,越界即红):
 
 - Core:无项目引用;禁 Avalonia / TKCode.Arc / LibVLCSharp 任何包
 - Playback:→ Core;允许 LibVLCSharp(媒体内核边界)
@@ -29,7 +29,7 @@
 额外红线:`Core/Content/Infrastructure/Shell` 的 .cs/.axaml 源码(注释除外)不得出现
 `CMusic` 字样——产品身份只经 `ShellProduct` 配置对象进入共享层。
 
-## 模块内部分层(以 CView.Modules.Music 为样板)
+## 模块内部分层(以 CMusic.Modules.Music 为样板)
 
 模块内部再按 DDD 四层分目录,命名空间跟目录走,一类型一文件:
 
@@ -52,21 +52,21 @@ AI 的播放反馈也从这里走:起播弹「正在播放:…」,结果卡上�
 手机 / 平板(`AppDialogs.IsMobile`)不看宽度恒按窄档。
 常驻播放条吃同样的档位(`MiniPlayerBar` 的 `Medium` / `Narrow` 两根输入,产品壳把版式状态绑上来,测试直接驱动):中档收起工具区、窄档两行(控制排 + 进度整行落第二行、封面 38、控制排间距 16)——三档的行列分配全在样式里(附加属性 `Grid.Row` / `Grid.ColumnSpan` 也由样式落,内联值会压住样式,槽位不要写内联列号)。
 
-共享层的设置分区(`CView.Shell/Views/Settings/`):外观 / AI 助理 / 本地语言模型 / MCP 各自成视图,`SettingsCoreView` 只是按序摆开四块的组合体;
+共享层的设置分区(`CMusic.Shell/Views/Settings/`):外观 / AI 助理 / 本地语言模型 / MCP 各自成视图,`SettingsCoreView` 只是按序摆开四块的组合体;
 产品设置页需要自带卡片版式时,单独嵌某几块并关掉分区外壳(附加属性 `SettingsChrome.ShowChrome="False"`),不要复制分区内容。
 
-AI 服务预设目录在共享层 `CView.Infrastructure/Intelligence/Presets/`(`AiServicePreset` / `AiServicePresets`:各家的接口地址与模型名只写这一份,
+AI 服务预设目录在共享层 `CMusic.Infrastructure/Intelligence/Presets/`(`AiServicePreset` / `AiServicePresets`:各家的接口地址与模型名只写这一份,
 共享层的 AI 分区与卡带设置页的 `AiCard` 都从它取;「当前是哪家预设」按接口地址反查,查不到即「自定义」)。
 
 卡带设置页的网格是自写的 `Views/Settings/Controls/SettingsGrid`(原型 CSS Grid:每行按该行最高的卡取高、卡在格里撑满、不可见的卡不占格);
 不要换回 `UniformGrid`——它的格子尺寸取全部子项的最大值,一张高卡会把每一行都撑到一样高。
 
-卡带的 AI 浮窗(原型 `.ai-panel`:标题栏 AI 按钮 / 侧栏「AI 助理」入口开合,贴右浮在播放条之上)是模块自己的视图 `CView.Modules.Music/Views/Ai/MusicAiDockView`,
-只换一张皮,不复制助手的会话逻辑——对话循环、审批闸门、`ask_user` 暂停、轨迹折叠全在共享层 `CView.Shell/ViewModels/Ai/AiViewModel`。
+卡带的 AI 浮窗(原型 `.ai-panel`:标题栏 AI 按钮 / 侧栏「AI 助理」入口开合,贴右浮在播放条之上)是模块自己的视图 `CMusic.Modules.Music/Views/Ai/MusicAiDockView`,
+只换一张皮,不复制助手的会话逻辑——对话循环、审批闸门、`ask_user` 暂停、轨迹折叠全在共享层 `CMusic.Shell/ViewModels/Ai/AiViewModel`。
 共享层不认识 `play_music`,也不该认识,所以留了两处接缝、由模块注入(`AiAssistantOptions`):
 - `LlmClient` / 欢迎语:宿主把设置里的接口配置递进来,模块把产品自己的欢迎语递进来;欢迎建议键是 `product.json` 的 `welcomeCases`(与原型四枚建议键一致),发出去就是一条用户消息。
 - `IAiToolPresenter`(`Ai/Presenting/`):模块用自己的话解释一次工具调用(「播放《…》」「搜索「…」」),审批卡与工具行显示的是这句话而不是裸参数 JSON;
-  卡带的实现是 `CView.Modules.Music/ViewModels/Ai/Presenting/MusicAiToolPresenter`。
+  卡带的实现是 `CMusic.Modules.Music/ViewModels/Ai/Presenting/MusicAiToolPresenter`。
 审批卡的「批准 / 拒绝」按钮是否出现看 `IsAwaitingApproval`(卡片未结案),不是看卡片上写没写「待批准」——写状态文案与结案是两件事。
 挂起的审批批是 `Ai/Cards/AiPendingApproval`(调用 + 对话流里那张卡 + 「是不是用户从结果卡上点出来的」),`AiViewModel` 只持有一个这样的对象。
 
@@ -84,7 +84,7 @@ AI 服务预设目录在共享层 `CView.Infrastructure/Intelligence/Presets/`(`
 游标与随机序列随移——原型拖动排序的按钮等价);键盘 ←/→ 跳 5 秒(`PlayerViewModel.NudgeSeek`,与拖动同一 seeking 闸门)、↑/↓ 音量 ±5(播放页展开时接管)。
 浮窗的回复气泡贴着内容宽度(原型 `.bubble` 的 max-width 语义):Arc Markdown 量出来永远是可用宽度,靠 `Views/Ai/HugMarkdown` 在 `DocumentReady` 之后把宽度收到正文的自然宽度
 (不要用 `LayoutUpdated` 触发:它只在点击 / 滚动引发排版时才轮到,回调里改布局会让随后的点击落在过期坐标上)。
-界面自动化在 `CView.Modules.Music.UiTests/Ai/`:`ScriptedLlmHandler`(TestSupport 里应答脚本化的假 LLM)把对话时序钉死,在真实的 `ProductShellView` 上点建议键 / 回车发送 / 批准 / 拒绝 / 问一句的选项键。
+界面自动化在 `CMusic.Modules.Music.UiTests/Ai/`:`ScriptedLlmHandler`(TestSupport 里应答脚本化的假 LLM)把对话时序钉死,在真实的 `ProductShellView` 上点建议键 / 回车发送 / 批准 / 拒绝 / 问一句的选项键。
 
 菜单一律走 Arc 菜单——三个产品都只挂 Arc 主题,Avalonia 原生 `ContextMenu` / `MenuItem` 没有控件模板,开了也画不出来:
 挂在目标上用附加属性 `arc:ContextMenu.Menu` + `arc:MenuSurface`(右键、菜单键都在指针处开;行控件 `MusicTrackRow` 即此);
@@ -92,22 +92,22 @@ AI 服务预设目录在共享层 `CView.Infrastructure/Intelligence/Presets/`(`
 行控件 `MusicTrackRow` 只认 `IMusicTrackRowModel`(曲库行与搜歌结果行各实现一份,共用一份版式、一套样式、同一张菜单——别再另写行模板),
 视图用 `TrackMenuRowsConverter` 把它投影成 Arc 菜单行(Arc 菜单面对现成的 `MenuEntry` 原样使用,数据项只会变成没有命令的行头);
 要「先问一句」的动作(如 ＋ 新歌单)不绑命令,由行控件在 `ItemClicked` 里先弹输入框。
-代码里临时拼的菜单走共享层 `CView.Shell/Views/ArcMenu.cs`(壳层侧栏的「删除源」右键菜单即此;机制由卡带的 `ArcMenuUiTests` 无头背书)。
+代码里临时拼的菜单走共享层 `CMusic.Shell/Views/ArcMenu.cs`(壳层侧栏的「删除源」右键菜单即此;机制由卡带的 `ArcMenuUiTests` 无头背书)。
 别再 `new Avalonia.Controls.ContextMenu()`。
 
 - 依赖只朝一个方向:ViewModels → Application → Domain;Infrastructure 实现领域的端口。库曲目 → 队列条目这类映射属于展示层(`MusicQueueItems`),领域值对象不返回展示层类型
 - 页面之间、页面与宿主之间只经进程内事件总线(CodeWF.Toolkit.EventBus)协作;订阅一律经 `EventBusSubscriptions` 登记、Dispose 解除
 - 对象图由组合根 `MusicModuleServices` 建(Microsoft.Extensions.DependencyInjection,`ValidateOnBuild`),宿主注入 `IEventBus`,换库整棵销毁
-- 以上三条规矩由 `CView.Modules.Music.Tests/Architecture/MusicModuleArchitectureTests` 机器守门(标准 xunit,随 `dotnet test` 跑,随 CMusic.slnx 单跑也行),越界即红:分层方向(Domain / Application 不得引用模块的 Infrastructure 与 ViewModels,Infrastructure 不得引用 ViewModels)、一类型一文件、命名空间跟目录走
+- 以上三条规矩由 `CMusic.Modules.Music.Tests/Architecture/MusicModuleArchitectureTests` 机器守门(标准 xunit,随 `dotnet test` 跑,随 CMusic.slnx 单跑也行),越界即红:分层方向(Domain / Application 不得引用模块的 Infrastructure 与 ViewModels,Infrastructure 不得引用 ViewModels)、一类型一文件、命名空间跟目录走
 
-仓库级的守门在 `tests/CView.Architecture.Tests`(同样只读仓库文件、不引用产品工程):工程依赖矩阵、算法/平台层不引 UI 包、共享层不出现产品名、解决方案组织(全仓库解决方案 `CView.slnx` 不漏工程;`CMusic.slnx` 单产品解决方案正好是自家的引用闭包 + 相关测试,期望集从各 csproj 的 ProjectReference 现算)。
+仓库级的守门在 `tests/CMusic.Architecture.Tests`(同样只读仓库文件、不引用产品工程):工程依赖矩阵、算法/平台层不引 UI 包、共享层不出现产品名、解决方案组织(全仓库解决方案 `CMusic.slnx` 不漏工程;`CMusic.slnx` 单产品解决方案正好是自家的引用闭包 + 相关测试,期望集从各 csproj 的 ProjectReference 现算)。
 
 测试工程(与源码同目录,一工程一 *.Tests):
 
 ```
-CView.Modules.Music.Tests       单元测试(领域端口适配器 / 用例 / 总线协作 / 页面 VM;夹具在 TestSupport)
-CView.Modules.Music.TestSupport 测试夹具(临时库 + 假播放会话 + 组合根建的完整对象图),单测与界面自动化共用
-CView.Modules.Music.UiTests     界面自动化:无头 Avalonia 渲染真实主区(内容顶栏 + 页面区 + 播放页 + 播放条,MusicTestShell),鼠标/键盘走真实输入管线后断言 VM 状态
+CMusic.Modules.Music.Tests       单元测试(领域端口适配器 / 用例 / 总线协作 / 页面 VM;夹具在 TestSupport)
+CMusic.Modules.Music.TestSupport 测试夹具(临时库 + 假播放会话 + 组合根建的完整对象图),单测与界面自动化共用
+CMusic.Modules.Music.UiTests     界面自动化:无头 Avalonia 渲染真实主区(内容顶栏 + 页面区 + 播放页 + 播放条,MusicTestShell),鼠标/键盘走真实输入管线后断言 VM 状态
 ```
 
 ## 产品接缝点(拆分时的切割线)
@@ -142,5 +142,5 @@ CView.Modules.Music.UiTests     界面自动化:无头 Avalonia 渲染真实主�
 **实际执行(2026-12-08)**:
 1. 整仓复制到各产品仓(不带 git 历史),各自删除别家产品工程、模块、品牌与文档
 2. 共享五层原样保留在各仓(不做领域瘦身,运行时按产品过滤),三仓互不引用、各自演进
-3. `tests/CView.Architecture.Tests` 各仓自留一份,矩阵/纯净度/解决方案组织按本仓工程集裁剪
+3. `tests/CMusic.Architecture.Tests` 各仓自留一份,矩阵/纯净度/解决方案组织按本仓工程集裁剪
 4. 接缝点全部外置为数据(product.json/设置文件/工具面声明),没有藏在代码里的产品分支要理

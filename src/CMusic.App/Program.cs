@@ -1,7 +1,7 @@
 using Avalonia;
 using CMusic.App.Themes;
-using CView.Shell;
-using CView.Shell.Theming;
+using CMusic.Shell;
+using CMusic.Shell.Theming;
 
 namespace CMusic.App;
 

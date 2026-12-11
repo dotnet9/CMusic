@@ -1,0 +1,66 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:arc="https://github.com/AIDotNet/TKCode.Arc"
+             xmlns:lucide="https://github.com/AIDotNet/TKCode.Arc/lucide"
+             xmlns:codewf="https://codewf.com"
+             xmlns:pages="using:CMusic.Modules.Music.ViewModels.Pages"
+             x:Class="CMusic.Modules.Music.Views.Pages.MusicSearchPage"
+             x:DataType="pages:MusicSearchViewModel">
+
+  <!-- 在线搜歌(原型 #searchView):搜索框在内容顶栏(唯一入口);本页 = 来源芯片 + 搜索历史 + 推荐歌手 + 三态结果 -->
+  <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Margin="0,12,0,24">
+      <!-- 页标题(.search-head h1,refinement 29px;定稿批曾误删,原型仍在) -->
+      <TextBlock Classes="searchheadtitle" Margin="0,12,0,22"
+                 Text="{codewf:I18n Localization.CMusic_Music.Search.PageTitle}"
+                 IsVisible="{Binding ShowSearchAssist}" />
+
+      <!-- 推荐歌手(搜索引导区,框里有词即收起) -->
+      <StackPanel Margin="0,14,0,0" Spacing="10" IsVisible="{Binding ShowSearchAssist}">
+        <TextBlock Classes="muted" FontSize="11" Text="{codewf:I18n Localization.CMusic_Music.Search.Recommend}" />
+        <ItemsControl ItemsSource="{Binding Recommend.Chips}" ItemTemplate="{DynamicResource ChipTemplate}"
+                      IsVisible="{Binding Recommend.HasChips}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <WrapPanel Orientation="Horizontal" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+        </ItemsControl>
+      </StackPanel>
+
+      <TextBlock Classes="muted" FontSize="11" Margin="0,6,0,0" Text="{Binding SearchFailureNote}"
+                 IsVisible="{Binding SearchFailureNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+      <!-- 骨架加载(.skeleton) -->
+      <StackPanel IsVisible="{Binding ShowSearchLoading}" Spacing="12" Margin="0,10">
+        <Border Classes="skeletonbar" Height="14" CornerRadius="7" Background="{DynamicResource CMusicChipFill}" />
+        <Border Classes="skeletonbar" Height="14" CornerRadius="7" Background="{DynamicResource CMusicChipFill}" Margin="40,0" />
+        <Border Classes="skeletonbar" Height="14" CornerRadius="7" Background="{DynamicResource CMusicChipFill}" Margin="12,0" />
+        <Border Classes="skeletonbar" Height="14" CornerRadius="7" Background="{DynamicResource CMusicChipFill}" Margin="28,0" />
+        <Border Classes="skeletonbar" Height="14" CornerRadius="7" Background="{DynamicResource CMusicChipFill}" Margin="8,0" />
+      </StackPanel>
+
+      <!-- 错误态:可重试 -->
+      <StackPanel Classes="stateblock" IsVisible="{Binding ShowSearchError}">
+        <TextBlock Classes="stateico" Text="⚠" />
+        <TextBlock Classes="statetitle" Text="{Binding SearchError}" TextWrapping="Wrap" />
+        <TextBlock Classes="statehint" Text="{codewf:I18n Localization.CMusic_Music.Search.FailedHint}" TextWrapping="Wrap" />
+        <arc:Button Classes="primarybtn" Margin="0,6,0,0" HorizontalAlignment="Center" Content="{codewf:I18n Localization.CMusic_Music.Search.Retry}"
+                    Command="{Binding RetrySearchCommand}" />
+      </StackPanel>
+
+      <!-- 空态 -->
+      <StackPanel Classes="stateblock" IsVisible="{Binding ShowSearchEmpty}">
+        <TextBlock Classes="stateico" Text="⌕" />
+        <TextBlock Classes="statetitle" Text="{codewf:I18n Localization.CMusic_Music.Search.EmptyTitle}" />
+        <TextBlock Classes="statehint" Text="{codewf:I18n Localization.CMusic_Music.Search.EmptyHint}" />
+      </StackPanel>
+
+      <!-- 结果列表(加载中禁点,骨架在上):与曲库行同一个行控件(⋯ 菜单:下一首播放;本地行另有查看专辑 / 歌手、添加到歌单) -->
+      <Border Classes="tracklist" IsVisible="{Binding HasSearchResults}"
+              IsEnabled="{Binding !ShowSearchLoading}">
+        <ItemsControl ItemsSource="{Binding SearchResults}" ItemTemplate="{DynamicResource TrackRowTemplate}" />
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

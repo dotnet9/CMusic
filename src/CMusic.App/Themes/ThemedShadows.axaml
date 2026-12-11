@@ -1,6 +1,6 @@
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:msettings="using:CView.Modules.Music.Views.Settings.Controls">
+        xmlns:msettings="using:CMusic.Modules.Music.Views.Settings.Controls">
 
   <!--
     主题分档投影(M163,原型「首页主题精修」块):BoxShadow 不能经 ThemeDictionaries 取主题画刷,
@@ -25,7 +25,7 @@
   <Style Selector="msettings|SettingsCard > Border">
     <Setter Property="BoxShadow" Value="inset 0 1 0 0 #06FFFFFF,0 8 22 0 #33000000" />
   </Style>
-  <!-- 深色悬停:投影加深(描边加深走 CViewCardHoverStroke,随主题换值) -->
+  <!-- 深色悬停:投影加深(描边加深走 CMusicCardHoverStroke,随主题换值) -->
   <Style Selector="Button.quick:pointerover > Border">
     <Setter Property="BoxShadow" Value="inset 0 1 0 0 #08FFFFFF,0 12 28 0 #55000000" />
   </Style>

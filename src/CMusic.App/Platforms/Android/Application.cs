@@ -18,5 +18,5 @@ public class Application : AvaloniaAndroidApplication<App>
     }
 
     protected override AppBuilder CustomizeAppBuilder(AppBuilder builder) =>
-        CView.Shell.ShellProgram.ConfigureApp(builder).LogToTrace();
+        CMusic.Shell.ShellProgram.ConfigureApp(builder).LogToTrace();
 }

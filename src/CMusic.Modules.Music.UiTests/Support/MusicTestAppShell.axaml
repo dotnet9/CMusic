@@ -1,0 +1,19 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:CMusic.Modules.Music.ViewModels.Shell"
+             xmlns:settings="using:CMusic.Modules.Music.Views.Settings"
+             x:Class="CMusic.Modules.Music.UiTests.Support.MusicTestAppShell"
+             x:DataType="vm:MusicAppViewModel">
+
+  <!--
+    测试用的产品壳主区:设置页 / 音乐页占位 / AI 页占位按外壳的 Show* 属性切换(与 ProductShellView 同一套绑定)。
+    侧栏、标题栏、播放条不在内——这里只验设置页自身与外壳模块切换的关系。
+  -->
+  <Panel>
+    <Panel IsVisible="{Binding ShowSettings}">
+      <settings:MusicSettingsView DataContext="{Binding SettingsPage}" />
+    </Panel>
+    <TextBlock Text="music-page" FontSize="20" Margin="24" IsVisible="{Binding ShowMusic}" />
+    <TextBlock Text="ai-page" FontSize="20" Margin="24" IsVisible="{Binding ShowAi}" />
+  </Panel>
+</UserControl>
