@@ -24,13 +24,13 @@ jobs:
         run: pwsh tools/fetch-ffmpeg.ps1
 
       - name: Restore and build
-        run: dotnet build CView.slnx -c Release
+        run: dotnet build CMusic.slnx -c Release
 
       - name: Full automated tests
-        run: dotnet test CView.slnx -c Release --no-build
+        run: dotnet test CMusic.slnx -c Release --no-build
 
       - name: Logic checks
-        run: dotnet run --project tests/CView.Checks -c Release
+        run: dotnet run --project tests/CMusic.Checks -c Release
 
       - name: Package
         if: startsWith(github.ref, 'refs/tags/v')
