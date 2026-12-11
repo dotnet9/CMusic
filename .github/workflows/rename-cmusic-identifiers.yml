@@ -22,7 +22,7 @@ jobs:
           import os, subprocess
 
           root = Path(".")
-          excluded = {".git", "bin", "obj", ".vs", ".idea", "node_modules"}
+          excluded = {".git", "bin", "obj", ".vs", ".idea", "node_modules", ".github"}
           tracked = subprocess.check_output(["git", "ls-files", "-z"]).decode().split("\0")
           tracked = [p for p in tracked if p and not any(part in excluded for part in Path(p).parts)]
 
@@ -51,10 +51,6 @@ jobs:
               if new.exists():
                   raise RuntimeError(f"Rename collision: {name} -> {renamed}")
               old.rename(new)
-
-          workflow = root / ".github/workflows/rename-cmusic-identifiers.yml"
-          if workflow.exists():
-              workflow.unlink()
 
           for name in subprocess.check_output(["git", "ls-files", "-z"]).decode().split("\0"):
               if not name:
